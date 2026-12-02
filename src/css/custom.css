@@ -1,0 +1,193 @@
+/**
+ * Forced to Slow Down — global brand styles.
+ * Palette: cream paper, ink, Strava-ish orange, navy and gold, with a warm
+ * near-black for the hero, navbar and footer.
+ */
+
+:root {
+  /* Brand tokens */
+  --ftsd-orange: #fc4c02; /* headlines, chart bars, accents */
+  --ftsd-ember-fill: #d63e00; /* surfaces that carry white text (4.6:1) */
+  --ftsd-ember-fill-hover: #b83500;
+  --ftsd-orange-text: #b83500; /* orange that passes contrast on cream */
+  --ftsd-navy: #162231;
+  --ftsd-gold: #e9a23b;
+  --ftsd-night: #12100d;
+  --ftsd-night-2: #1e1b16;
+  --ftsd-night-line: #332e26;
+  --ftsd-night-ink: #f6efe3;
+  --ftsd-night-ink-2: #b8ad9a;
+
+  /* Surfaces that flip in dark mode */
+  --ftsd-bg: #fdfaf3;
+  --ftsd-bg-2: #f3ede0;
+  --ftsd-surface: #ffffff;
+  --ftsd-surface-2: #fff8ec;
+  --ftsd-ink: #16130f;
+  --ftsd-ink-2: #5a5348;
+  --ftsd-line: #e6ddd0;
+  --ftsd-line-strong: #c9bda6;
+  --ftsd-peak: #162231;
+
+  --ftsd-font-display: 'Anton', Impact, 'Arial Narrow', sans-serif;
+  --ftsd-font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Infima overrides */
+  --ifm-color-primary: #b83500;
+  --ifm-color-primary-dark: #a62f00;
+  --ifm-color-primary-darker: #9c2d00;
+  --ifm-color-primary-darkest: #812500;
+  --ifm-color-primary-light: #ca3a00;
+  --ifm-color-primary-lighter: #d33d00;
+  --ifm-color-primary-lightest: #ee4400;
+  --ifm-background-color: var(--ftsd-bg);
+  --ifm-background-surface-color: var(--ftsd-bg-2);
+  --ifm-color-content: var(--ftsd-ink);
+  --ifm-color-content-secondary: var(--ftsd-ink-2);
+  --ifm-font-family-base: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --ifm-font-family-monospace: var(--ftsd-font-mono);
+  --ifm-heading-font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  --ifm-line-height-base: 1.65;
+  --ifm-toc-border-color: var(--ftsd-line);
+  --ifm-hr-background-color: var(--ftsd-line);
+  --ifm-card-background-color: var(--ftsd-surface);
+  --ifm-global-radius: 14px;
+  --ifm-button-border-radius: 999px;
+  --ifm-code-font-size: 92%;
+  --ifm-navbar-background-color: var(--ftsd-night);
+  --ifm-footer-background-color: var(--ftsd-night);
+  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.08);
+}
+
+[data-theme='dark'] {
+  --ftsd-orange-text: #ff8a4c;
+  --ftsd-bg: #12100d;
+  --ftsd-bg-2: #1a1712;
+  --ftsd-surface: #1e1b16;
+  --ftsd-surface-2: #24201a;
+  --ftsd-ink: #f6efe3;
+  --ftsd-ink-2: #b8ad9a;
+  --ftsd-line: #332e26;
+  --ftsd-line-strong: #4a443b;
+  --ftsd-peak: #9db4d0;
+
+  --ifm-color-primary: #ff8a4c;
+  --ifm-color-primary-dark: #ff7733;
+  --ifm-color-primary-darker: #ff6d26;
+  --ifm-color-primary-darkest: #ff4f00;
+  --ifm-color-primary-light: #ff9d66;
+  --ifm-color-primary-lighter: #ffa773;
+  --ifm-color-primary-lightest: #ffc299;
+  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.3);
+}
+
+/* ---------- Navbar ---------- */
+.navbar {
+  border-bottom: 1px solid var(--ftsd-night-line);
+  box-shadow: none;
+}
+
+.navbar__title {
+  font-family: var(--ftsd-font-display);
+  font-weight: 400;
+  font-size: 1.45rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.navbar__logo {
+  height: 1.75rem;
+  margin-right: 0.55rem;
+}
+
+.navbar--dark .navbar__link {
+  color: #d9cfbf;
+  font-weight: 500;
+}
+
+.navbar--dark .navbar__link:hover,
+.navbar--dark .navbar__link--active {
+  color: #ffffff;
+}
+
+.navbar__link.navbar-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 1.2rem;
+  margin-left: 0.5rem;
+  border-radius: 999px;
+  background: var(--ftsd-ember-fill);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+/* On small screens the CTA lives in the slide-out menu, so the wordmark has room. */
+@media (max-width: 996px) {
+  .navbar__items--right .navbar-cta {
+    display: none;
+  }
+
+  .navbar-sidebar .navbar-cta {
+    margin: 0.75rem 0 0;
+    justify-content: center;
+  }
+}
+
+.navbar__link.navbar-cta:hover {
+  background: var(--ftsd-ember-fill-hover);
+  color: #ffffff;
+  text-decoration: none;
+}
+
+/* ---------- Content pages (blog + guides) ---------- */
+.markdown h1,
+article header h1,
+.blog-post-page h1,
+h1.docTitle {
+  font-family: var(--ftsd-font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  line-height: 1;
+}
+
+.markdown h2 {
+  letter-spacing: -0.01em;
+}
+
+.markdown blockquote {
+  border-left-color: var(--ftsd-orange);
+  background: var(--ftsd-surface-2);
+  color: var(--ftsd-ink);
+  border-radius: 0 12px 12px 0;
+  padding: 1rem 1.25rem;
+}
+
+.markdown a {
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+
+.blog-wrapper .card,
+.theme-doc-sidebar-container {
+  border-color: var(--ftsd-line);
+}
+
+.pagination-nav__link,
+.table-of-contents__link {
+  border-color: var(--ftsd-line);
+}
+
+/* Visually hidden, still read by screen readers */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}

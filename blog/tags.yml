@@ -1,0 +1,24 @@
+story:
+  label: Story
+  permalink: /story
+  description: How I was forced to slow down, twice, and found my way back to running.
+
+body-mechanics:
+  label: Body mechanics
+  permalink: /body-mechanics
+  description: Why each movement matters for the way a runner moves.
+
+drills:
+  label: Drills
+  permalink: /drills
+  description: The drills I use, with setup, cues and the reasoning behind them.
+
+comeback:
+  label: Comeback
+  permalink: /comeback
+  description: Returning to running after injury, little by little and safely.
+
+data:
+  label: Data
+  permalink: /data
+  description: Strava numbers behind the story.

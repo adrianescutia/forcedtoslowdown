@@ -1,0 +1,10 @@
+.note {
+  margin-top: 2rem;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: var(--ftsd-surface-2);
+  border: 1px solid var(--ftsd-line);
+  border-left: 4px solid var(--ftsd-orange);
+  font-size: 15px;
+  color: var(--ftsd-ink);
+}

@@ -1,0 +1,14 @@
+{
+  "name": "Forced to Slow Down",
+  "short_name": "FTSD",
+  "description": "Body mechanics for runners finding their way back.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#12100D",
+  "theme_color": "#12100D",
+  "icons": [
+    {"src": "/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
