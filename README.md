@@ -31,6 +31,12 @@ bun run data     # or: node scripts/strava-to-json.mjs
 
 Sign-up forms post to `customFields.newsletterAction` in `docusaurus.config.ts`. Set it to your provider’s form endpoint (Kit, Buttondown, MailerLite…). While it’s empty the forms show a “coming soon” message.
 
+The exit-intent newsletter form uses HubSpot non-HubSpot forms (account 21339207). Enable **Collect data from website forms** in HubSpot and verify a production submission under Marketing → Forms → Non-HubSpot. HubSpot's tracking code loads regardless of consent and may also collect other forms on the site. Its collected forms do not provide a server confirmation to this website.
+
+## Tracking and consent
+
+`marketing.config.ts` configures Google Tag Manager, the Reddit Pixel, HubSpot, and the consent version. Configure every tag in GTM to respect the relevant Consent Mode settings; a container can otherwise load tags independently of the banner. Reddit loads only with advertising consent and honors Global Privacy Control. Cookie choices are stored locally, not in a server-side consent log. Increment `consent.version` when trackers or the privacy policy change.
+
 ## Customised theme components (swizzled)
 
 | Component | Type | What it does |

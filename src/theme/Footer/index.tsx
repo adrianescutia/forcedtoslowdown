@@ -28,6 +28,13 @@ const COLUMNS: {title: string; links: FooterLink[]}[] = [
       {label: 'Join the waitlist', to: '/#join'},
     ],
   },
+  {
+    title: 'Privacy',
+    links: [
+      {label: 'Privacy policy', to: '/privacy'},
+      {label: 'Cookie settings', href: '#cookie-settings'},
+    ],
+  },
 ];
 
 function FooterLinkItem({link}: {link: FooterLink}): ReactNode {
