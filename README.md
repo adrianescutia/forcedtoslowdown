@@ -29,9 +29,9 @@ bun run data     # or: node scripts/strava-to-json.mjs
 
 ## Newsletter
 
-Sign-up forms post to `customFields.newsletterAction` in `docusaurus.config.ts`. Set it to your provider’s form endpoint (Kit, Buttondown, MailerLite…). While it’s empty the forms show a “coming soon” message.
+Sign-up forms use HubSpot collected forms while `customFields.newsletterAction` in `docusaurus.config.ts` is empty. Set that field to a provider's form endpoint to post to it instead.
 
-The exit-intent newsletter form uses HubSpot non-HubSpot forms (account 21339207). Enable **Collect data from website forms** in HubSpot and verify a production submission under Marketing → Forms → Non-HubSpot. HubSpot's tracking code loads regardless of consent and may also collect other forms on the site. Its collected forms do not provide a server confirmation to this website.
+The newsletter forms use HubSpot non-HubSpot forms (account 21339207). Enable **Collect data from website forms** in HubSpot and verify a production submission under Marketing → Forms → Non-HubSpot. HubSpot's tracking code loads regardless of consent and may also collect other forms on the site. It also loads in development, so test submissions may reach the real HubSpot account. Its collected forms do not provide a server confirmation to this website. Configure PDF delivery in HubSpot separately; the site does not send the routine.
 
 ## Tracking and consent
 
@@ -68,5 +68,5 @@ Colours: ember `#FC4C02`, flame core `#FFC23D`, night `#12100D`, bone `#F6EFE3`,
 
 ## TODO
 
-- Newsletter provider endpoint
+- PDF delivery automation in HubSpot
 - Paid guides: checkout and gated content

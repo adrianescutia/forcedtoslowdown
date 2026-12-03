@@ -15,7 +15,7 @@ export default function PostCTA(): ReactNode {
         Eight drills, 15 minutes, 2–3 times a week. Pelvic control, hip stability, hamstrings and upper back, each with
         the why for runners. <Link to="/guides/15-minute-foundation">Read it online</Link> or get the PDF.
       </p>
-      <SignupForm label="Email address" hideLabel button="Send me the routine" />
+      <SignupForm id="blog-newsletter" label="Email address" hideLabel button="Send me the routine" />
     </aside>
   );
 }

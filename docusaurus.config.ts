@@ -33,7 +33,7 @@ const config: Config = {
   // Site-wide values used by the homepage and swizzled components.
   customFields: {
     // Form endpoint of your newsletter provider (ConvertKit/Kit, Buttondown,
-    // MailerLite...). While empty, sign-up forms show a "coming soon" message.
+    // MailerLite...). While empty, sign-up forms use HubSpot collected forms.
     newsletterAction: '',
     stravaUrl: 'https://www.strava.com/athletes/15872508',
     youtubeUrl: 'https://www.youtube.com/@forcedtoslowdown',

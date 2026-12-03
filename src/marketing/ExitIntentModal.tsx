@@ -112,7 +112,7 @@ export default function ExitIntentModal({
         <span className={styles.eyebrow}>{headline ?? "Before you go"}</span>
         <h2 id="exit-intent-title">{newsletter.title}</h2>
         <p>{newsletter.description}</p>
-        <NewsletterForm id="exit-intent-newsletter" />
+        <NewsletterForm id="ftsd-exit-intent-newsletter" />
       </div>
     </div>
   );

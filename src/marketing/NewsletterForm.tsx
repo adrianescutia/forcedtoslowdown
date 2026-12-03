@@ -1,16 +1,12 @@
 import {useState, type FormEvent} from 'react';
+import {submitHubspotForm} from './hubspotForm';
 import styles from './marketing.module.css';
 
 export default function NewsletterForm({id}: {id: string}) {
   const [message, setMessage] = useState('');
 
   function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!window.__hubspotLoaded) {
-      setMessage('The signup service could not be loaded. Please try again later.');
-      return;
-    }
-    setMessage('Thanks! Your signup request is being processed.');
+    setMessage(submitHubspotForm(event));
   }
 
   return (

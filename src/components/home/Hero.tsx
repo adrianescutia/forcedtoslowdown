@@ -74,6 +74,7 @@ export default function Hero(): ReactNode {
             body mechanics behind them, that got me back on the road: little by little, and safely.
           </p>
           <SignupForm
+            id="hero-newsletter"
             tone="dark"
             label="Get the free 15-Minute Foundation routine (PDF)"
             button="Send it to me"

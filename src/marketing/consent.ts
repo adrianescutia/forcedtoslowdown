@@ -136,7 +136,7 @@ export function loadHubSpot(): void {
   script.id = "hs-script-loader";
   script.async = true;
   script.defer = true;
-  script.src = `//js.hs-scripts.com/${portalId}.js`;
+  script.src = `https://js.hs-scripts.com/${portalId}.js`;
   script.onload = () => { window.__hubspotLoaded = true; };
   document.body.appendChild(script);
 }

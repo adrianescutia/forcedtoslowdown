@@ -52,8 +52,7 @@ export function marketingHeadTags(isDevelopment: boolean) {
       innerHTML: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',wait_for_update:500});try{var c=JSON.parse(localStorage.getItem('${consentStorageKey}'));if(c&&c.version===${marketing.consent.version}){var m=c.marketing&&navigator.globalPrivacyControl!==true?'granted':'denied';gtag('consent','update',{analytics_storage:c.analytics?'granted':'denied',ad_storage:m,ad_user_data:m,ad_personalization:m})}}catch(e){}`,
     },
   ];
-  if (isDevelopment) return tags;
-  if (ga4Id) {
+  if (!isDevelopment && ga4Id) {
     tags.push(
       {
         tagName: "script",
@@ -69,7 +68,7 @@ export function marketingHeadTags(isDevelopment: boolean) {
       },
     );
   }
-  if (gtmId) {
+  if (!isDevelopment && gtmId) {
     tags.push({
       tagName: "script",
       attributes: {},
@@ -84,7 +83,7 @@ export function marketingHeadTags(isDevelopment: boolean) {
         defer: "true",
         type: "text/javascript",
         id: "hs-script-loader",
-        src: `//js.hs-scripts.com/${hubspot.portalId}.js`,
+        src: `https://js.hs-scripts.com/${hubspot.portalId}.js`,
         onload: "window.__hubspotLoaded=true",
       },
     });

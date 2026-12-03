@@ -238,7 +238,7 @@ export function Foundation(): ReactNode {
             <strong>Get the PDF: every drill with setup, cues and the why for runners.</strong>
             <span>Free. Print it or keep it on your phone.</span>
           </div>
-          <SignupForm className={styles.ctaForm} label="Email address" hideLabel button="Send me the routine" />
+          <SignupForm id="foundation-newsletter" className={styles.ctaForm} label="Email address" hideLabel button="Send me the routine" />
         </div>
       </div>
     </section>
@@ -519,7 +519,7 @@ export function Join(): ReactNode {
           One email when a new drill drops, plus the free 15-Minute Foundation. No spam, no miracle cures, just the work
           and the data.
         </p>
-        <SignupForm tone="dark" center label="Email address" hideLabel button="Join free" />
+        <SignupForm id="join-newsletter" tone="dark" center label="Email address" hideLabel button="Join free" />
         <div className={styles.socials}>
           <a href={YOUTUBE_URL}>YouTube · @forcedtoslowdown</a>
           <a href={INSTAGRAM_URL}>Instagram · @forcedtoslowdown</a>
