@@ -32,6 +32,9 @@ const config: Config = {
 
   // Site-wide values used by the homepage and swizzled components.
   customFields: {
+    // Members API (Cloudflare Worker), e.g. 'https://api.forcedtoslowdown.com'.
+    // While empty, member-only parts (videos, tracker saving) show as locked.
+    apiBase: '',
     // Form endpoint of your newsletter provider (ConvertKit/Kit, Buttondown,
     // MailerLite...). While empty, sign-up forms use HubSpot collected forms.
     newsletterAction: '',
