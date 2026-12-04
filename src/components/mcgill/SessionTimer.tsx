@@ -2,6 +2,7 @@ import {useEffect, useMemo, useRef, useState, type ReactNode} from 'react';
 import Link from '@docusaurus/Link';
 import clsx from 'clsx';
 import {Lock} from './Tracker';
+import {hush, loadPrefs, play, savePrefs, unlock, type AudioPrefs, type Cue} from './sessionAudio';
 import s from './mcgill.module.css';
 
 /**
@@ -11,7 +12,7 @@ import s from './mcgill.module.css';
  */
 type Pyramid = '5-3-1' | '10-4-2';
 type Phase = 'ready' | 'hold' | 'relax' | 'rest' | 'done';
-type Step = {phase: Phase; secs: number; exercise: string; side?: string; round: number; rounds: number; rep: number; reps: number; hold: number};
+type Step = {phase: Phase; secs: number; exercise: string; side?: string; round: number; rounds: number; rep: number; reps: number; hold: number; nextReps?: number};
 
 const PYRAMIDS: Record<Pyramid, number[]> = {'5-3-1': [5, 3, 1], '10-4-2': [10, 4, 2]};
 const HOLD = 10;
@@ -39,7 +40,7 @@ function buildSteps(p: Pyramid): Step[] {
         if (r < reps) steps.push({phase: 'relax', secs: RELAX, ...b, round: ri + 1, rounds: rounds.length, rep: r, reps, hold});
       }
     });
-    if (ri < rounds.length - 1) steps.push({phase: 'rest', secs: REST, exercise: 'Rest', round: ri + 1, rounds: rounds.length, rep: 0, reps, hold});
+    if (ri < rounds.length - 1) steps.push({phase: 'rest', secs: REST, exercise: 'Rest', round: ri + 1, rounds: rounds.length, rep: 0, reps, hold, nextReps: rounds[ri + 1]});
   });
   steps.push({phase: 'done', secs: 0, exercise: 'Done', round: rounds.length, rounds: rounds.length, rep: 0, reps: 0, hold});
   return steps;
@@ -47,22 +48,19 @@ function buildSteps(p: Pyramid): Step[] {
 
 const LABEL: Record<Phase, string> = {ready: 'Get set', hold: 'Hold · brace', relax: 'Relax', rest: 'Rest', done: 'Session done'};
 
-function beep(freq: number, ms: number) {
-  try {
-    const Ctx = window.AudioContext || (window as unknown as {webkitAudioContext: typeof AudioContext}).webkitAudioContext;
-    const ctx = new Ctx();
-    const o = ctx.createOscillator();
-    const g = ctx.createGain();
-    o.frequency.value = freq;
-    g.gain.value = 0.15;
-    o.connect(g).connect(ctx.destination);
-    o.start();
-    setTimeout(() => {
-      o.stop();
-      ctx.close();
-    }, ms);
-  } catch {
-    /* no audio: fine */
+/** What the voice says when a step starts. */
+function words(st: Step, totalHolds: number): string {
+  switch (st.phase) {
+    case 'ready':
+      return `Get set. ${st.exercise}${st.side ? ', ' + st.side : ''}. ${st.reps} ${st.reps === 1 ? 'rep' : 'reps'}.`;
+    case 'hold':
+      return st.reps > 1 && st.rep === st.reps ? 'Last rep. Hold, brace.' : `${st.reps > 1 ? `Rep ${st.rep}. ` : ''}Hold, brace.`;
+    case 'relax':
+      return 'Relax.';
+    case 'rest':
+      return `Rest, ${REST} seconds. Next round, ${st.nextReps} ${st.nextReps === 1 ? 'rep' : 'reps'}.`;
+    case 'done':
+      return `Session done. ${totalHolds} holds. Great work.`;
   }
 }
 
@@ -75,10 +73,30 @@ export default function SessionTimer({member}: {member: boolean}): ReactNode {
   const [running, setRunning] = useState(false);
   const [left, setLeft] = useState(steps[0].secs * 1000); // ms left in the current step
   const endAt = useRef(0);
+  const stepRef = useRef<Step>(steps[0]);
   const wake = useRef<{release: () => Promise<void>} | null>(null);
   const step = steps[i];
+  const [prefs, setPrefs] = useState<AudioPrefs>({beeps: true, voice: true});
+  const prefsRef = useRef(prefs);
+  const lastTick = useRef(-1);
+  useEffect(() => {
+    const p = loadPrefs();
+    setPrefs(p);
+    prefsRef.current = p;
+  }, []);
+  function togglePref(k: keyof AudioPrefs) {
+    const p = {...prefsRef.current, [k]: !prefsRef.current[k]};
+    prefsRef.current = p;
+    setPrefs(p);
+    savePrefs(p);
+  }
+  function cue(st: Step) {
+    lastTick.current = -1;
+    play(st.phase as Cue, prefsRef.current, words(st, totalHolds));
+  }
 
   function reset(p: Pyramid = pyramid) {
+    hush();
     setRunning(false);
     setI(0);
     setLeft(buildSteps(p)[0].secs * 1000);
@@ -90,18 +108,21 @@ export default function SessionTimer({member}: {member: boolean}): ReactNode {
     endAt.current = Date.now() + left;
     const id = setInterval(() => {
       const ms = endAt.current - Date.now();
-      if (ms > 0) return setLeft(ms);
+      if (ms > 0) {
+        // 3-2-1 clicks before a hold starts and before it ends
+        const sec = Math.ceil(ms / 1000);
+        const ph = stepRef.current.phase;
+        if ((ph === 'ready' || ph === 'hold') && sec <= 3 && sec !== lastTick.current) {
+          lastTick.current = sec;
+          if (prefsRef.current.beeps) play('tick', prefsRef.current);
+        }
+        return setLeft(ms);
+      }
       setI((k) => {
         const n = Math.min(k + 1, steps.length - 1);
         const next = steps[n];
-        if (next.phase === 'hold') {
-          beep(880, 180);
-          navigator.vibrate?.(120);
-        } else if (next.phase !== 'done') beep(520, 120);
-        else {
-          beep(660, 400);
-          setRunning(false);
-        }
+        cue(next);
+        if (next.phase === 'done') setRunning(false);
         endAt.current = Date.now() + next.secs * 1000;
         setLeft(next.secs * 1000);
         return n;
@@ -120,6 +141,7 @@ export default function SessionTimer({member}: {member: boolean}): ReactNode {
     }
   }, [running]);
 
+  stepRef.current = step;
   const secs = Math.ceil(left / 1000);
   const done = step.phase === 'done';
   const holdsDone = step.phase === 'hold' ? step.hold - 1 : step.hold;
@@ -176,7 +198,20 @@ export default function SessionTimer({member}: {member: boolean}): ReactNode {
         {done ? (
           <button type="button" className={s.btnPrimary} onClick={() => reset()}>Start again</button>
         ) : (
-          <button type="button" className={s.btnPrimary} disabled={disabled} onClick={() => setRunning((r) => !r)}>
+          <button
+            type="button"
+            className={s.btnPrimary}
+            disabled={disabled}
+            onClick={() => {
+              if (running) {
+                hush();
+                setRunning(false);
+                return;
+              }
+              unlock();
+              if (i === 0 && left === steps[0].secs * 1000) cue(steps[0]);
+              setRunning(true);
+            }}>
             {running ? 'Pause' : i === 0 ? `Start ${pyramid}` : 'Resume'}
           </button>
         )}
@@ -186,6 +221,7 @@ export default function SessionTimer({member}: {member: boolean}): ReactNode {
           disabled={disabled || done}
           onClick={() => {
             const n = Math.min(i + 1, steps.length - 1);
+            if (running) cue(steps[n]);
             setI(n);
             setLeft(steps[n].secs * 1000);
             endAt.current = Date.now() + steps[n].secs * 1000;
@@ -194,6 +230,27 @@ export default function SessionTimer({member}: {member: boolean}): ReactNode {
         </button>
         <button type="button" className={s.btnGhostDark} disabled={disabled} onClick={() => reset()}>Reset</button>
         <span className={s.sessionInfo}>{totalHolds} holds · about {Math.round(totalSecs / 60)} min</span>
+      </div>
+      <div className={s.soundRow} role="group" aria-label="Sound">
+        <button type="button" aria-pressed={prefs.voice} disabled={disabled} className={clsx(s.soundBtn, prefs.voice && s.soundOn)} onClick={() => togglePref('voice')}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z" /><path d="M19 11a7 7 0 0 1-14 0M12 18v3" /></svg>
+          Voice {prefs.voice ? 'on' : 'off'}
+        </button>
+        <button type="button" aria-pressed={prefs.beeps} disabled={disabled} className={clsx(s.soundBtn, prefs.beeps && s.soundOn)} onClick={() => togglePref('beeps')}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" /><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" /></svg>
+          Beeps {prefs.beeps ? 'on' : 'off'}
+        </button>
+        <button
+          type="button"
+          disabled={disabled}
+          className={s.soundBtn}
+          onClick={() => {
+            unlock();
+            play('hold', prefsRef.current, 'Hold, brace. This is how the cues sound.');
+          }}>
+          Test sound
+        </button>
+        <span className={s.sessionInfo}>Get set: 2 low beeps · Hold: rising tone · Relax: falling tone · clicks on the last 3 s</span>
       </div>
 
       {!member && (

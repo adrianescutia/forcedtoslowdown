@@ -210,3 +210,7 @@
 .guideCtaTitle { margin: 0; font-family: var(--ftsd-font-display); font-size: clamp(30px, 4vw, 44px); line-height: 1; text-transform: uppercase; }
 .guideCtaBtn { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 68px; padding: 0 28px; border-radius: 999px; background: var(--ftsd-ember-fill); color: #fff; font-size: 20px; font-weight: 700; text-decoration: none; }
 .guideCtaBtn:hover { background: var(--ftsd-ember-fill-hover); color: #fff; text-decoration: none; }
+.soundRow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding-top: 4px; border-top: 1px solid var(--ftsd-night-line); }
+.soundBtn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1.5px solid #4a443b; background: transparent; color: #d9cfbf; font: inherit; font-weight: 600; font-size: 15px; cursor: pointer; }
+.soundBtn:disabled { opacity: 0.5; cursor: default; }
+.soundOn { border-color: #ff8a4c; color: #ffb089; }
