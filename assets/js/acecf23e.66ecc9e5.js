@@ -1,1 +1,0 @@
-"use strict";(self.webpackChunkftsd_website=self.webpackChunkftsd_website||[]).push([["220"],{1912(s){s.exports=JSON.parse('{"blogBasePath":"/blog","blogTitle":"Blog","authorsListPath":"/blog/authors"}')}}]);
