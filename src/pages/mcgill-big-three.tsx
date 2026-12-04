@@ -3,13 +3,15 @@ import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
 import clsx from 'clsx';
 import {useMediaUrl, useMembership, type Membership} from '@site/src/lib/ftsdApi';
+import {can, levelOf, type Level} from '@site/src/lib/access';
 import Tracker, {Lock} from '@site/src/components/mcgill/Tracker';
 import SessionTimer from '@site/src/components/mcgill/SessionTimer';
 import {DRILLS, SAMPLE, TESTS, evaluate} from '@site/src/components/mcgill/data';
 import s from '@site/src/components/mcgill/mcgill.module.css';
 import useSectionAnchor from '@site/src/components/home/useSectionAnchor';
 
-function Hero({member}: {member: boolean}): ReactNode {
+function Hero({level}: {level: Level}): ReactNode {
+  const member = level === 'member';
   const ex = evaluate(SAMPLE);
   return (
     <section aria-labelledby="hero-title" className={s.hero}>
@@ -29,6 +31,11 @@ function Hero({member}: {member: boolean}): ReactNode {
               <>
                 <Link className={s.btnPrimary} to="#routine">Start today’s session</Link>
                 <Link className={s.btnGhostDark} to="#tracker">Log a new test</Link>
+              </>
+            ) : level === 'community' ? (
+              <>
+                <Link className={s.btnPrimary} to="#tracker">Test yourself now</Link>
+                <Link className={s.btnGhostDark} to="#unlock">Unlock videos + tracking</Link>
               </>
             ) : (
               <>
@@ -177,7 +184,7 @@ function DrillCard({d, member}: {d: (typeof DRILLS)[number]; member: boolean}): 
   );
 }
 
-function Routine({member}: {member: boolean}): ReactNode {
+function Routine({videos, session}: {videos: boolean; session: boolean}): ReactNode {
   return (
     <section id="routine" aria-labelledby="routine-title" className={clsx(s.wrap, s.section)}>
       <div className={s.headRow}>
@@ -188,15 +195,15 @@ function Routine({member}: {member: boolean}): ReactNode {
         </div>
         <div className={s.pyramid}><span>5 reps</span><span>3 reps</span><span>1 rep</span></div>
       </div>
-      <SessionTimer member={member} />
+      <SessionTimer member={session} />
       <div className={s.stack}>
-        {DRILLS.map((d) => <DrillCard key={d.id} d={d} member={member} />)}
+        {DRILLS.map((d) => <DrillCard key={d.id} d={d} member={videos} />)}
       </div>
     </section>
   );
 }
 
-function Unlock(): ReactNode {
+function Unlock({level}: {level: Level}): ReactNode {
   return (
     <section id="unlock" aria-labelledby="unlock-title" className={s.dark}>
       <div className={clsx(s.wrap, s.section, s.split)}>
@@ -208,13 +215,18 @@ function Unlock(): ReactNode {
             <li>A plan that adapts to your weakest link</li>
             <li>Included in the full FTSD library</li>
           </ul>
+          {level === 'visitor' && (
+            <p className={s.leadDark}>
+              Not ready to pay? <Link to="/signin?next=/mcgill-big-three%23tracker" className={s.signin}>Create a free account</Link> and test yourself: phone stopwatch, your balance checks and your plan.
+            </p>
+          )}
         </div>
         <div className={s.priceCard}>
           <span className={s.mono}>MEMBERSHIP · EVERY PACK</span>
           <span className={s.price}>$12<span className={s.mono}> / MONTH</span></span>
           <span className={s.mono}>OR $89 / YEAR · VIDEOS ONLY: $19 ONE-TIME</span>
           <Link className={s.btnPrimary} to="/pricing">Get the pack</Link>
-          <Link to="/signin?next=/mcgill-big-three" className={s.signin}>Already a member? Sign in</Link>
+          {level === 'visitor' && <Link to="/signin?next=/mcgill-big-three" className={s.signin}>Already a member? Sign in</Link>}
         </div>
       </div>
     </section>
@@ -222,18 +234,21 @@ function Unlock(): ReactNode {
 }
 
 function Page({m}: {m: Membership}): ReactNode {
-  const member = m.status === 'member';
+  const level = levelOf(m);
+  const member = level === 'member';
+  const videos = can(level, 'mcgill-big-three', 'videos');
+  const session = can(level, 'mcgill-big-three', 'session');
   // In-page anchors, registered for the build's broken-anchor check.
   ['top', 'why', 'tests', 'tracker', 'routine', 'unlock'].forEach((id) => useSectionAnchor(id)); // eslint-disable-line react-hooks/rules-of-hooks
   return (
     <main id="top" className={s.page}>
-      <Hero member={member} />
+      <Hero level={level} />
       <Why />
       <Tests />
       <Tracker membership={m} />
       <Brace />
-      <Routine member={member} />
-      {!member && <Unlock />}
+      <Routine videos={videos} session={session} />
+      {!member && <Unlock level={level} />}
       <section aria-label="Safety" className={clsx(s.wrap, s.safety)}>
         <p className={s.small}>
           Not medical advice. If you have back pain that radiates down a leg, numbness, or pain that gets worse with these exercises, stop and see a professional. Based on the work of Dr. Stuart McGill; benchmarks from <a href="https://www.archives-pmr.org/article/S0003-9993(99)90087-4/abstract">McGill, Childs &amp; Liebenson (1999)</a>, healthy young adults.

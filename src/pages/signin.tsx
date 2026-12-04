@@ -49,9 +49,12 @@ export default function SignIn(): ReactNode {
     }
   }
 
-  const onEmail = (e: FormEvent) => {
+  // Both buttons submit the email form (so HubSpot's collected forms see the sign-up).
+  const onEmail = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    void run(() => sendCode(base, email.trim()), () => setStep('code'));
+    const method = ((e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null)?.value;
+    if (method === 'link') onLink();
+    else void run(() => sendCode(base, email.trim()), () => setStep('code'));
   };
   const onCode = (e: FormEvent) => {
     e.preventDefault();
@@ -76,11 +79,14 @@ export default function SignIn(): ReactNode {
           {error && <p className={s.err} role="alert">{error}</p>}
 
           {step === 'email' && (
-            <form className={s.form} onSubmit={onEmail}>
+            <form className={s.form} onSubmit={onEmail} name="ftsd-signup" method="post">
               <label className={s.label} htmlFor="email">Email</label>
-              <input id="email" className={s.input} type="email" autoComplete="email" inputMode="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-              <button className={`${s.btn} ${s.full}`} type="submit" disabled={busy || !base}>{busy ? 'Sending…' : 'Email me a code'}</button>
-              <button className={s.linkBtn} type="button" disabled={busy || !base || !email.includes('@')} onClick={onLink}>Email me a sign-in link instead</button>
+              <input id="email" name="email" className={s.input} type="email" autoComplete="email" inputMode="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+              <button className={`${s.btn} ${s.full}`} type="submit" name="method" value="code" disabled={busy || !base}>{busy ? 'Sending…' : 'Email me a code'}</button>
+              <button className={s.linkBtn} type="submit" name="method" value="link" disabled={busy || !base}>Email me a sign-in link instead</button>
+              <p className={s.small}>
+                By continuing you create a free account, accept the <Link to="/terms">Terms</Link> and <Link to="/privacy">Privacy Policy</Link>, and join the FTSD newsletter. Unsubscribe anytime from any email.
+              </p>
             </form>
           )}
 
@@ -106,7 +112,7 @@ export default function SignIn(): ReactNode {
           )}
 
           <p className={s.small}>
-            New here? Signing in creates your free account. See <Link to="/pricing">plans</Link>.
+            New here? Signing in creates your free community account: run the McGill tests on your phone and get your own results. See <Link to="/pricing">plans</Link>.
           </p>
         </div>
       </main>

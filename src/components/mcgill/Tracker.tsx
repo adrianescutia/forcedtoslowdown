@@ -2,6 +2,7 @@ import {useEffect, useMemo, useState, type ReactNode} from 'react';
 import Link from '@docusaurus/Link';
 import clsx from 'clsx';
 import {useCoreTests, type Membership} from '@site/src/lib/ftsdApi';
+import {can, levelOf} from '@site/src/lib/access';
 import {NORMS, SAMPLE, TESTS, asValues, evaluate, fmtDate, planFor, type Sex, type TestKey} from './data';
 import s from './mcgill.module.css';
 
@@ -22,12 +23,17 @@ function Lock(): ReactNode {
 export {Lock};
 
 /**
- * Core endurance tracker. Visitors see a read-only example; members time holds on
- * their phone, get the McGill balance checks live, and save tests through the API.
+ * Core endurance tracker (access levels: src/lib/access.ts).
+ * Visitors see a read-only example. Community (free account) runs the tests with their own
+ * times: phone stopwatch, live balance checks, benchmarks and plan, not saved. Members also
+ * save every test through the API and see their progress.
  */
 export default function Tracker({membership}: {membership: Membership}): ReactNode {
-  const member = membership.status === 'member';
-  const preview = member && !!membership.preview;
+  const level = levelOf(membership);
+  const run = can(level, 'mcgill-big-three', 'test:run');
+  const member = can(level, 'mcgill-big-three', 'test:save');
+  const progress = can(level, 'mcgill-big-three', 'progress');
+  const preview = !!(membership.status !== 'loading' && membership.status !== 'visitor' && membership.preview);
   const [sex, setSex] = useState<Sex>('men');
   const [vals, setVals] = useState<Record<TestKey, number>>(SAMPLE);
   const [timing, setTiming] = useState<{key: TestKey; t0: number} | null>(null);
@@ -46,7 +52,7 @@ export default function Tracker({membership}: {membership: Membership}): ReactNo
     return () => clearInterval(id);
   }, [timing]);
 
-  const shown = member ? vals : SAMPLE;
+  const shown = run ? vals : SAMPLE;
   const result = useMemo(() => evaluate(shown), [shown]);
   const plan = useMemo(() => planFor(shown), [shown]);
   const norms = NORMS[sex];
@@ -76,7 +82,7 @@ export default function Tracker({membership}: {membership: Membership}): ReactNo
     }
   }
 
-  const history = member ? [...tests].reverse() : [];
+  const history = progress ? [...tests].reverse() : [];
   const normMax = 220;
 
   return (
@@ -96,25 +102,32 @@ export default function Tracker({membership}: {membership: Membership}): ReactNo
         </div>
       </div>
 
-      {!member && (
+      {!run && (
         <div role="note" className={s.lockBar}>
           <span className={s.lockIcon}><Lock /></span>
-          <p><strong>Read-only example.</strong> You’re seeing sample results. Members enter their own times, time each hold on their phone, save every test and track progress.</p>
-          <Link className={s.btnPrimary} to="#unlock">Unlock the tracker</Link>
+          <p><strong>Read-only example.</strong> You’re seeing sample results. Create a free account to test yourself: time each hold on your phone and get your own balance checks and plan.</p>
+          <Link className={s.btnPrimary} to="/signin?next=/mcgill-big-three%23tracker">Test yourself free</Link>
         </div>
       )}
-      {preview && <p className={s.previewNote}>Preview mode (dev only): member view with local data. Nothing is sent to the API.</p>}
+      {run && !member && (
+        <div role="note" className={s.lockBar}>
+          <span className={s.lockIcon}><Lock /></span>
+          <p><strong>Free community access.</strong> Run the tests and get your results here; they aren’t saved. Members keep every test and see the trend.</p>
+          <Link className={s.btnPrimary} to="#unlock">Save and track</Link>
+        </div>
+      )}
+      {preview && <p className={s.previewNote}>Preview mode (dev only): {level} view with local data. Nothing is sent to the API.</p>}
 
       <div className={s.trackerGrid}>
         <form className={s.card} aria-label="Your test times" onSubmit={(e) => e.preventDefault()}>
           <div className={s.cardHead}>
-            <h3>{member ? 'New test' : 'Example times'}</h3>
-            <span className={s.mono}>{member ? new Date().toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'}).toUpperCase() : 'SAMPLE'}</span>
+            <h3>{member ? 'New test' : run ? 'Your test' : 'Example times'}</h3>
+            <span className={s.mono}>{run ? new Date().toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'}).toUpperCase() : 'SAMPLE'}</span>
           </div>
           <p className={s.small}>
-            {member
-              ? 'Phone next to you? Tap Start timer when you reach the hold position and Stop the moment it breaks: the time fills in for you. Or type it.'
-              : 'Members time each hold right here on their phone: tap Start, tap Stop, done.'}
+            {run
+              ? `Phone next to you? Tap Start timer when you reach the hold position and Stop the moment it breaks: the time fills in for you. Or type it.${member ? '' : ' Sample times are filled in until you replace them.'}`
+              : 'With a free account you time each hold right here on your phone: tap Start, tap Stop, done.'}
           </p>
           {TESTS.map((t) => {
             const running = timing?.key === t.key;
@@ -140,14 +153,14 @@ export default function Tracker({membership}: {membership: Membership}): ReactNo
                       min={0}
                       max={600}
                       value={shown[t.key]}
-                      disabled={!member}
+                      disabled={!run}
                       onChange={(e) => set(t.key, parseInt(e.target.value, 10))}
                       className={s.num}
                     />
                     <span className={s.small}>s</span>
-                    <button type="button" className={member ? s.btnTimer : s.btnTimerOff} disabled={!member} onClick={() => start(t.key)}>
+                    <button type="button" className={run ? s.btnTimer : s.btnTimerOff} disabled={!run} onClick={() => start(t.key)}>
                       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2 2M9 2h6" /></svg>
-                      {member ? (timing ? 'Start (stops the other)' : 'Start timer') : 'Timer'}
+                      {run ? (timing ? 'Start (stops the other)' : 'Start timer') : 'Timer'}
                     </button>
                   </div>
                 )}
@@ -162,8 +175,10 @@ export default function Tracker({membership}: {membership: Membership}): ReactNo
               {saved === 'saved' && <p role="status" className={s.ok}>Saved to your history.</p>}
               {saved === 'error' && <p role="alert" className={s.err}>Couldn’t save. Check your connection and try again.</p>}
             </>
+          ) : run ? (
+            <Link className={s.btnGhostWide} to="#unlock">Members save every test</Link>
           ) : (
-            <Link className={s.btnGhostWide} to="#unlock">Members can save tests</Link>
+            <Link className={s.btnGhostWide} to="/signin?next=/mcgill-big-three%23tracker">Sign in free to test yourself</Link>
           )}
         </form>
 
@@ -203,8 +218,8 @@ export default function Tracker({membership}: {membership: Membership}): ReactNo
       </div>
 
       <div className={s.card}>
-        <div className={s.cardHead}><h3>Your progress</h3><span className={s.mono}>{member ? `${tests.length} TESTS` : 'MEMBERS ONLY'}</span></div>
-        {member ? (
+        <div className={s.cardHead}><h3>Your progress</h3><span className={s.mono}>{progress ? `${tests.length} TESTS` : 'MEMBERS ONLY'}</span></div>
+        {progress ? (
           error ? (
             <p className={s.err}>Couldn’t load your history.</p>
           ) : history.length ? (
@@ -244,7 +259,7 @@ export default function Tracker({membership}: {membership: Membership}): ReactNo
       </div>
 
       <div className={s.planCard}>
-        <p className={s.kickerDark}>{member ? 'Your plan from this test' : 'Example plan from these results'}</p>
+        <p className={s.kickerDark}>{run ? 'Your plan from this test' : 'Example plan from these results'}</p>
         <h3 className={s.h3Display}>{result.fails ? 'Train the weak link first' : 'You’re balanced: maintain it'}</h3>
         <div className={s.planGrid}>
           {plan.map((p) => (

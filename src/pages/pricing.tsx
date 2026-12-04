@@ -68,15 +68,19 @@ export default function Pricing(): ReactNode {
 
           <div className={s.grid}>
             <section className={s.card} aria-labelledby="free">
-              <div className={s.cardTop}><h2 id="free" className={s.h2}>Free</h2></div>
+              <div className={s.cardTop}><h2 id="free" className={s.h2}>Community</h2><span className={s.tag}>Free account</span></div>
               <span className={s.price}>$0</span>
               <ul className={s.list}>
-                <li>The three McGill endurance tests and benchmarks</li>
-                <li>Balance checks, read-only tracker</li>
-                <li>One drill animation per pack, all the guides</li>
+                <li>Run the three McGill tests with your own times</li>
+                <li>Phone stopwatch, your balance checks, benchmarks and plan</li>
+                <li>All the guides; no saved history</li>
               </ul>
               <div className={s.grow} />
-              <Link className={s.btnGhost} to="/mcgill-big-three#tests">Take the free tests</Link>
+              {signedIn ? (
+                <Link className={s.btnGhost} to="/mcgill-big-three#tracker">Test yourself</Link>
+              ) : (
+                <Link className={s.btnGhost} to="/signin?next=/mcgill-big-three%23tracker">Create a free account</Link>
+              )}
             </section>
 
             <section className={clsx(s.card, s.cardHot)} aria-labelledby="member">
@@ -91,7 +95,7 @@ export default function Pricing(): ReactNode {
               <p className={s.small}>{yearly ? 'About $7.40 a month. Save 38%.' : 'Cancel anytime.'}</p>
               <ul className={s.list}>
                 <li>Every drill pack, live 2D and 3D animations</li>
-                <li>Tracker: save every test, see the trend and the plan</li>
+                <li>Tracker: save every test, see the trend</li>
                 <li>Session timer with sound cues</li>
                 <li>New packs as they ship</li>
               </ul>

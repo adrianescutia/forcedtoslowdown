@@ -92,11 +92,11 @@ export default function Account(): ReactNode {
             <div className={s.grid}>
               <section className={s.card} aria-labelledby="membership">
                 <span className={s.tag}>Membership</span>
-                <h2 id="membership" className={s.h2}>{m.member ? 'Member' : 'Free'}</h2>
+                <h2 id="membership" className={s.h2}>{m.member ? 'Member' : 'Community'}</h2>
                 <p className={s.small}>
                   {m.member
                     ? 'Every pack, live animations, the tracker and the session timer.'
-                    : 'Free tests and the read-only tracker. Join to save your tests and unlock every drill.'}
+                    : 'Free community account: run the McGill tests on your phone and get your own results. Join to save every test and unlock the videos and session timer.'}
                 </p>
                 <div className={s.grow} />
                 {m.member ? (
@@ -106,7 +106,8 @@ export default function Account(): ReactNode {
                   </div>
                 ) : (
                   <div className={s.row}>
-                    <Link className={s.btn} to="/pricing">See plans</Link>
+                    <Link className={s.btn} to="/mcgill-big-three#tracker">Test yourself</Link>
+                    <Link className={s.btnGhost} to="/pricing">See plans</Link>
                     {m.billing && <button className={s.btnGhost} disabled={busy} onClick={() => go(() => openPortal(base))}>Billing history</button>}
                   </div>
                 )}
@@ -136,6 +137,19 @@ export default function Account(): ReactNode {
                 {!!packs?.length && <p className={s.small}>Download links work for 15 minutes; reload this page for fresh ones.</p>}
               </section>
             </div>
+          )}
+
+          {m && (
+            <section className={s.card} aria-labelledby="newsletter">
+              <span className={s.tag}>Email</span>
+              <h2 id="newsletter" className={s.h2}>Newsletter</h2>
+              <p className={s.small}>
+                Your account comes with the FTSD newsletter: new drills, guides and the journey back. To stop it, use <strong>Unsubscribe</strong> at the bottom of any newsletter email; it takes effect right away and doesn’t affect your account or purchases. Sign-in codes and receipts still arrive.
+              </p>
+              <p className={s.small}>
+                Questions about your data or want your account deleted? See the <Link to="/privacy">Privacy Policy</Link> or <a href="https://go.rebelion.la/contact-us">contact us</a>.
+              </p>
+            </section>
           )}
 
           {m && (

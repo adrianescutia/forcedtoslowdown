@@ -32,6 +32,7 @@ const COLUMNS: {title: string; links: FooterLink[]}[] = [
     title: 'Privacy',
     links: [
       {label: 'Privacy policy', to: '/privacy'},
+      {label: 'Terms', to: '/terms'},
       {label: 'Cookie settings', href: '#cookie-settings'},
     ],
   },

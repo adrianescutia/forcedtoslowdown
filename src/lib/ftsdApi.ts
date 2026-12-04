@@ -27,6 +27,8 @@ export type CoreTest = {
 export type Membership =
   | {status: 'loading'}
   | {status: 'visitor'}
+  /** Signed in with a free account: gets each pack's community give-aways (src/lib/access.ts). */
+  | {status: 'community'; name?: string; preview?: boolean}
   | {status: 'member'; name?: string; preview?: boolean};
 
 export function useApiBase(): string {
@@ -34,9 +36,11 @@ export function useApiBase(): string {
   return String(siteConfig.customFields?.apiBase ?? '').replace(/\/$/, '');
 }
 
-function devPreview(): boolean {
-  if (process.env.NODE_ENV !== 'development' || typeof window === 'undefined') return false;
-  return new URLSearchParams(window.location.search).get('preview') === 'member';
+/** `npm start` only: ?preview=member or ?preview=community shows that view with local data. */
+function devPreview(): 'member' | 'community' | null {
+  if (process.env.NODE_ENV !== 'development' || typeof window === 'undefined') return null;
+  const p = new URLSearchParams(window.location.search).get('preview');
+  return p === 'member' || p === 'community' ? p : null;
 }
 
 /** API error with the Worker's `{error, message}` body. */
@@ -118,14 +122,18 @@ export function safeNext(next: string | null | undefined, fallback = '/account')
   return next && /^\/(?![\/\\])/.test(next) ? next : fallback;
 }
 
-/** Member view for a page: holds `feature` (or the library), or any membership when no feature is given. */
+/**
+ * Access for a page: `member` when they hold `feature` (or the library; any membership when no
+ * feature is given), `community` when signed in without it, `visitor` otherwise.
+ */
 export function useMembership(feature?: string): Membership {
   const me = useMe();
-  if (devPreview()) return {status: 'member', name: 'Preview', preview: true};
+  const preview = devPreview();
+  if (preview) return {status: preview, name: 'Preview', preview: true};
   if (me.status === 'loading') return {status: 'loading'};
   if (me.status === 'offline' || !me.me.signedIn) return {status: 'visitor'};
   const ok = feature ? holds(me.me, feature) : me.me.member;
-  return ok ? {status: 'member', name: me.me.name} : {status: 'visitor'};
+  return ok ? {status: 'member', name: me.me.name} : {status: 'community', name: me.me.name};
 }
 
 export function useCoreTests(enabled: boolean, preview: boolean) {
