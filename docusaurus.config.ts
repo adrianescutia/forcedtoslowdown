@@ -119,6 +119,7 @@ const config: Config = {
           position: 'left',
           label: 'Guides',
         },
+        {to: '/mcgill-big-three', label: 'McGill Big 3', position: 'left'},
         {to: '/blog', label: 'Blog', position: 'left'},
         {
           to: '/#join',

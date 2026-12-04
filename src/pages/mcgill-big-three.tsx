@@ -4,6 +4,7 @@ import Link from '@docusaurus/Link';
 import clsx from 'clsx';
 import {useMediaUrl, useMembership, type Membership} from '@site/src/lib/ftsdApi';
 import Tracker, {Lock} from '@site/src/components/mcgill/Tracker';
+import SessionTimer from '@site/src/components/mcgill/SessionTimer';
 import {DRILLS, SAMPLE, TESTS, evaluate} from '@site/src/components/mcgill/data';
 import s from '@site/src/components/mcgill/mcgill.module.css';
 import useSectionAnchor from '@site/src/components/home/useSectionAnchor';
@@ -183,10 +184,11 @@ function Routine({member}: {member: boolean}): ReactNode {
         <div className={s.head}>
           <p className={s.kicker}>Step 3 · The routine</p>
           <h2 id="routine-title" className={s.h2}>The McGill Big Three</h2>
-          <p className={s.lead}>Hard 10-second holds in a reverse pyramid: 5 reps, then 3, then 1, per side where it applies. The goal is stiffness, not exhaustion.</p>
+          <p className={s.lead}>Hard 10-second holds in a reverse pyramid: 5 reps, then 3, then 1 (or 10-4-2 when you’re ready), per side where it applies. The goal is stiffness, not exhaustion.</p>
         </div>
         <div className={s.pyramid}><span>5 reps</span><span>3 reps</span><span>1 rep</span></div>
       </div>
+      <SessionTimer member={member} />
       <div className={s.stack}>
         {DRILLS.map((d) => <DrillCard key={d.id} d={d} member={member} />)}
       </div>
