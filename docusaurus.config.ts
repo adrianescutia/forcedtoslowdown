@@ -32,9 +32,9 @@ const config: Config = {
 
   // Site-wide values used by the homepage and swizzled components.
   customFields: {
-    // Members API (Cloudflare Worker), e.g. 'https://api.forcedtoslowdown.com'.
+    // Members API (Cloudflare Worker). Local API: FTSD_API_BASE=http://localhost:8787 bun start
     // While empty, member-only parts (videos, tracker saving) show as locked.
-    apiBase: 'https://api.forcedtoslowdown.com',
+    apiBase: process.env.FTSD_API_BASE ?? 'https://api.forcedtoslowdown.com',
     // Form endpoint of your newsletter provider (ConvertKit/Kit, Buttondown,
     // MailerLite...). While empty, sign-up forms use HubSpot collected forms.
     newsletterAction: '',
@@ -120,7 +120,9 @@ const config: Config = {
           label: 'Guides',
         },
         {to: '/mcgill-big-three', label: 'McGill Big 3', position: 'left'},
+        {to: '/pricing', label: 'Pricing', position: 'left'},
         {to: '/blog', label: 'Blog', position: 'left'},
+        {to: '/account', label: 'Account', position: 'right'},
         {
           to: '/#join',
           label: 'Get the free routine',

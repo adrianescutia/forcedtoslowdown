@@ -3,7 +3,7 @@
  *
  * The site is static (GitHub Pages). Everything private comes from the Worker at
  * request time, with the visitor's session cookie:
- *   GET  {apiBase}/me                  → { member: boolean, name?: string }
+ *   GET  {apiBase}/me                  → { signedIn, member, name?, email?, entitlements?, downloads?, billing? }
  *   GET  {apiBase}/core-tests          → CoreTest[]           (member only)
  *   POST {apiBase}/core-tests          → CoreTest             (member only)
  *   GET  {apiBase}/media/{drillId}     → { url: string }      (short-lived signed video URL, member only)
@@ -12,7 +12,7 @@
  * (e.g. https://api.forcedtoslowdown.com). While it is empty, everyone is a visitor.
  * In `npm start` only, add ?preview=member to the URL to see the member view with local data.
  */
-import {useEffect, useState} from 'react';
+import {useCallback, useEffect, useState} from 'react';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 
 export type CoreTest = {
@@ -39,31 +39,93 @@ function devPreview(): boolean {
   return new URLSearchParams(window.location.search).get('preview') === 'member';
 }
 
+/** API error with the Worker's `{error, message}` body. */
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: string | undefined,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
 async function call<T>(base: string, path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(base + path, {
     credentials: 'include', // session cookie set by the Worker (same site: *.forcedtoslowdown.com)
     headers: {'Content-Type': 'application/json'},
     ...init,
   });
-  if (!res.ok) throw new Error(`${path}: ${res.status}`);
-  return (await res.json()) as T;
+  const body = (await res.json().catch(() => ({}))) as {error?: string; code?: string; message?: string};
+  if (!res.ok) throw new ApiError(res.status, body.error ?? body.code, body.message ?? `${path}: ${res.status}`);
+  return body as T;
 }
 
-export function useMembership(): Membership {
+const post = <T,>(base: string, path: string, body: unknown = {}) => call<T>(base, path, {method: 'POST', body: JSON.stringify(body)});
+
+/** What GET /me answers. */
+export type Me =
+  | {signedIn: false; member: false}
+  | {signedIn: true; member: boolean; name?: string; email: string; entitlements: string[]; downloads: string[]; billing: boolean};
+
+export type MeState = {status: 'loading'} | {status: 'offline'} | {status: 'ready'; me: Me};
+
+/** The signed-in person (or not). `reload` re-asks the API, e.g. while a payment is being confirmed. */
+export function useMe(): MeState & {reload: () => Promise<Me | null>} {
   const base = useApiBase();
-  const [m, setM] = useState<Membership>({status: 'loading'});
-  useEffect(() => {
-    if (devPreview()) return setM({status: 'member', name: 'Preview', preview: true});
-    if (!base) return setM({status: 'visitor'});
-    let alive = true;
-    call<{member: boolean; name?: string}>(base, '/me')
-      .then((r) => alive && setM(r.member ? {status: 'member', name: r.name} : {status: 'visitor'}))
-      .catch(() => alive && setM({status: 'visitor'}));
-    return () => {
-      alive = false;
-    };
+  const [state, setState] = useState<MeState>({status: 'loading'});
+  const reload = useCallback(async () => {
+    if (!base) {
+      setState({status: 'offline'});
+      return null;
+    }
+    try {
+      const me = await call<Me>(base, '/me');
+      setState({status: 'ready', me});
+      return me;
+    } catch {
+      setState({status: 'offline'});
+      return null;
+    }
   }, [base]);
-  return m;
+  useEffect(() => {
+    void reload();
+  }, [reload]);
+  return {...state, reload};
+}
+
+/** Does `me` hold `feature`? `library` covers every `pack:*`. */
+export function holds(me: Me, feature: string): boolean {
+  if (!me.signedIn) return false;
+  return me.entitlements.includes(feature) || (feature.startsWith('pack:') && me.entitlements.includes('library'));
+}
+
+// ---- sign-in (Better Auth endpoints on the Worker) ----
+export const sendCode = (base: string, email: string) => post(base, '/auth/email-otp/send-verification-otp', {email, type: 'sign-in'});
+export const verifyCode = (base: string, email: string, otp: string) => post(base, '/auth/sign-in/email-otp', {email, otp});
+export const sendLink = (base: string, email: string, callbackURL: string, errorCallbackURL: string) =>
+  post(base, '/auth/sign-in/magic-link', {email, callbackURL, errorCallbackURL});
+export const signOut = (base: string) => post(base, '/auth/sign-out');
+
+// ---- billing ----
+export const startCheckout = (base: string, plan: string) => post<{url: string}>(base, '/billing/checkout', {plan});
+export const openPortal = (base: string) => post<{url: string}>(base, '/billing/portal');
+export type PackFiles = {feature: string; pack: string; version: string; files: {name: string; size: number; url: string}[]};
+export const listDownloads = (base: string) => call<{packs: PackFiles[]; expiresAt: number}>(base, '/downloads');
+
+/** Only same-site paths may be a return target ("/x", not "//x" or "https://…"). */
+export function safeNext(next: string | null | undefined, fallback = '/account'): string {
+  return next && /^\/(?![\/\\])/.test(next) ? next : fallback;
+}
+
+/** Member view for a page: holds `feature` (or the library), or any membership when no feature is given. */
+export function useMembership(feature?: string): Membership {
+  const me = useMe();
+  if (devPreview()) return {status: 'member', name: 'Preview', preview: true};
+  if (me.status === 'loading') return {status: 'loading'};
+  if (me.status === 'offline' || !me.me.signedIn) return {status: 'visitor'};
+  const ok = feature ? holds(me.me, feature) : me.me.member;
+  return ok ? {status: 'member', name: me.me.name} : {status: 'visitor'};
 }
 
 export function useCoreTests(enabled: boolean, preview: boolean) {

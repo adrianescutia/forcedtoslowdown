@@ -210,11 +210,11 @@ function Unlock(): ReactNode {
           </ul>
         </div>
         <div className={s.priceCard}>
-          <span className={s.mono}>ONE-TIME · OR IN THE LIBRARY</span>
-          <span className={s.price}>[PRICE]</span>
-          {/* Checkout: Stripe link / Worker endpoint, wired with the API. */}
-          <Link className={s.btnPrimary} to="#unlock">Get the pack</Link>
-          <Link to="#top" className={s.signin}>Already a member? Sign in</Link>
+          <span className={s.mono}>MEMBERSHIP · EVERY PACK</span>
+          <span className={s.price}>$12<span className={s.mono}> / MONTH</span></span>
+          <span className={s.mono}>OR $89 / YEAR · VIDEOS ONLY: $19 ONE-TIME</span>
+          <Link className={s.btnPrimary} to="/pricing">Get the pack</Link>
+          <Link to="/signin?next=/mcgill-big-three" className={s.signin}>Already a member? Sign in</Link>
         </div>
       </div>
     </section>
@@ -244,7 +244,7 @@ function Page({m}: {m: Membership}): ReactNode {
 }
 
 export default function McGillBigThree(): ReactNode {
-  const m = useMembership();
+  const m = useMembership('pack:mcgill-big-three');
   return (
     <Layout
       title="McGill Big Three: core endurance tests, tracker and routine"
