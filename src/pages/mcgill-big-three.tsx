@@ -210,10 +210,11 @@ function Unlock({level}: {level: Level}): ReactNode {
         <div className={s.splitText}>
           <h2 id="unlock-title" className={s.h2}>Unlock the McGill Big Three</h2>
           <ul className={s.unlockList}>
+            <li><strong>Track your progress:</strong> save every test, see your hold times climb and the imbalances turn green</li>
+            <li>A plan that updates with each test, aimed at your weakest link</li>
             <li>Live coaching animations for all three exercises, with every cue</li>
-            <li>Your own endurance tracker: time holds on your phone, save every test, see the trend</li>
-            <li>A plan that adapts to your weakest link</li>
-            <li>Included in the full FTSD library</li>
+            <li>Guided session timer with sound cues: train without watching the screen</li>
+            <li>Included in the full FTSD library, with every new pack</li>
           </ul>
           {level === 'visitor' && (
             <p className={s.leadDark}>

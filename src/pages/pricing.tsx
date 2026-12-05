@@ -4,6 +4,7 @@ import Link from '@docusaurus/Link';
 import clsx from 'clsx';
 import {ApiError, startCheckout, useApiBase, useMe} from '@site/src/lib/ftsdApi';
 import s from '@site/src/components/account/account.module.css';
+import ProgressShowcase, {CompareTable} from '@site/src/components/pricing/ProgressShowcase';
 
 const PACKS = [
   {plan: 'download:mcgill-big-three@v1', name: 'McGill Big Three', what: 'Curl-up, side plank and bird dog: 2D and 3D videos, landscape, portrait and square.'},
@@ -61,8 +62,8 @@ export default function Pricing(): ReactNode {
         <div className={s.wrap}>
           <div className={s.head}>
             <p className={s.kicker}>Pricing</p>
-            <h1 className={s.h1}>Start free.<br />Stay strong.</h1>
-            <p className={s.lead}>The tests and the guides are free. Members get every drill pack with live animations, the tracker and the session timer, and every new pack as it ships.</p>
+            <h1 className={s.h1}>Start free.<br />Track your progress.</h1>
+            <p className={s.lead}>Test yourself for free. Members save every test, see the trend and train with live animations and the guided session timer, in every drill pack, including new ones as they ship.</p>
           </div>
           {error && <p className={s.err} role="alert">{error}</p>}
 
@@ -94,10 +95,11 @@ export default function Pricing(): ReactNode {
               <span className={s.price}>{yearly ? '$89' : '$12'}<span className={s.per}> / {yearly ? 'year' : 'month'}</span></span>
               <p className={s.small}>{yearly ? 'About $7.40 a month. Save 38%.' : 'Cancel anytime.'}</p>
               <ul className={s.list}>
-                <li>Every drill pack, live 2D and 3D animations</li>
-                <li>Tracker: save every test, see the trend</li>
-                <li>Session timer with sound cues</li>
-                <li>New packs as they ship</li>
+                <li><strong>Track your progress:</strong> every test saved, trends and balance checks over time</li>
+                <li>A plan that updates with each test</li>
+                <li>Live coaching animations with every cue</li>
+                <li>Guided session timer with sound cues</li>
+                <li>Every drill pack, new packs as they ship</li>
               </ul>
               <div className={s.grow} />
               {member ? (
@@ -124,6 +126,10 @@ export default function Pricing(): ReactNode {
               </section>
             )}
           </div>
+
+          <ProgressShowcase />
+
+          <CompareTable />
 
           <div id="packs" className={s.head}>
             <h2 className={s.h2}>Download packs</h2>
