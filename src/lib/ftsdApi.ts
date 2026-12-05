@@ -6,7 +6,7 @@
  *   GET  {apiBase}/me                  → { signedIn, member, name?, email?, entitlements?, downloads?, billing? }
  *   GET  {apiBase}/core-tests          → CoreTest[]           (member only)
  *   POST {apiBase}/core-tests          → CoreTest             (member only)
- *   GET  {apiBase}/media/{drillId}     → { url: string }      (short-lived signed video URL, member only)
+ *   GET  {apiBase}/drills/{pack}       → { pack, drills }     (drill data, animated in the browser; members only)
  *
  * `apiBase` comes from docusaurus.config.ts → customFields.apiBase
  * (e.g. https://api.forcedtoslowdown.com). While it is empty, everyone is a visitor.
@@ -160,14 +160,16 @@ export function useCoreTests(enabled: boolean, preview: boolean) {
   return {tests, save, error};
 }
 
-export function useMediaUrl(drillId: string, enabled: boolean): string | null {
+/** A pack's drill definitions (paid data from the API), animated in the browser by the Brasa engine. */
+export type DrillData = {id: string; title?: string; viewBox?: number[]; poses: Record<string, unknown>; phases: {label: string; seconds: number; cue?: string}[]};
+export function useDrills(pack: string, enabled: boolean): Record<string, DrillData> | null {
   const base = useApiBase();
-  const [url, setUrl] = useState<string | null>(null);
+  const [drills, setDrills] = useState<Record<string, DrillData> | null>(null);
   useEffect(() => {
     if (!enabled || !base) return;
-    call<{url: string}>(base, `/media/${drillId}`).then((r) => setUrl(r.url), () => setUrl(null));
-  }, [drillId, enabled, base]);
-  return url;
+    call<{drills: Record<string, DrillData>}>(base, `/drills/${pack}`).then((r) => setDrills(r.drills), () => setDrills(null));
+  }, [pack, enabled, base]);
+  return drills;
 }
 
 const PREVIEW_HISTORY: CoreTest[] = [

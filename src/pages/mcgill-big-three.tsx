@@ -2,7 +2,8 @@ import type {ReactNode} from 'react';
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
 import clsx from 'clsx';
-import {useMediaUrl, useMembership, type Membership} from '@site/src/lib/ftsdApi';
+import {useDrills, useMembership, type DrillData, type Membership} from '@site/src/lib/ftsdApi';
+import DrillAnimation from '@site/src/components/mcgill/DrillAnimation';
 import {can, levelOf, type Level} from '@site/src/lib/access';
 import Tracker, {Lock} from '@site/src/components/mcgill/Tracker';
 import SessionTimer from '@site/src/components/mcgill/SessionTimer';
@@ -150,21 +151,19 @@ function Brace(): ReactNode {
   );
 }
 
-function DrillCard({d, member}: {d: (typeof DRILLS)[number]; member: boolean}): ReactNode {
-  const video = useMediaUrl(d.id, member);
+function DrillCard({d, member, drill}: {d: (typeof DRILLS)[number]; member: boolean; drill?: DrillData}): ReactNode {
   return (
     <article className={s.drill}>
       <div className={s.drillMedia}>
-        {member && video ? (
-          <video src={video} poster={d.poster} controls playsInline loop preload="none" aria-label={`${d.name} coaching video`} />
+        {member && drill ? (
+          <DrillAnimation drill={drill} label={d.name} />
         ) : (
           <img src={d.poster} alt={d.alt} className={member ? undefined : s.blurred} loading="lazy" width={960} height={540} />
         )}
-        {member && !video && <span className={s.mediaNote}>Video loads from the members API</span>}
         {!member && (
           <div className={s.mediaLock}>
             <span className={s.lockIcon}><Lock /></span>
-            <strong>Animated coaching video · members only</strong>
+            <strong>Live coaching animation · members only</strong>
             <Link className={s.btnPrimary} to="#unlock">Unlock the pack</Link>
           </div>
         )}
@@ -185,6 +184,7 @@ function DrillCard({d, member}: {d: (typeof DRILLS)[number]; member: boolean}): 
 }
 
 function Routine({videos, session}: {videos: boolean; session: boolean}): ReactNode {
+  const drills = useDrills('mcgill-big-three', videos); // paid drill data, animated in the browser
   return (
     <section id="routine" aria-labelledby="routine-title" className={clsx(s.wrap, s.section)}>
       <div className={s.headRow}>
@@ -197,7 +197,7 @@ function Routine({videos, session}: {videos: boolean; session: boolean}): ReactN
       </div>
       <SessionTimer member={session} />
       <div className={s.stack}>
-        {DRILLS.map((d) => <DrillCard key={d.id} d={d} member={videos} />)}
+        {DRILLS.map((d) => <DrillCard key={d.id} d={d} member={videos} drill={drills?.[d.id]} />)}
       </div>
     </section>
   );
@@ -210,7 +210,7 @@ function Unlock({level}: {level: Level}): ReactNode {
         <div className={s.splitText}>
           <h2 id="unlock-title" className={s.h2}>Unlock the McGill Big Three</h2>
           <ul className={s.unlockList}>
-            <li>Animated coaching videos for all three exercises (2D and 3D)</li>
+            <li>Live coaching animations for all three exercises, with every cue</li>
             <li>Your own endurance tracker: time holds on your phone, save every test, see the trend</li>
             <li>A plan that adapts to your weakest link</li>
             <li>Included in the full FTSD library</li>
