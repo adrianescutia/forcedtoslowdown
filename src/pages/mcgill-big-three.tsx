@@ -18,14 +18,14 @@ function Hero({level}: {level: Level}): ReactNode {
     <section aria-labelledby="hero-title" className={s.hero}>
       <div className={clsx(s.wrap, s.heroInner)}>
         <div className={s.heroText}>
-          <p className={s.kickerDark}>Paid pack · Core endurance · 10 minutes a day</p>
+          <p className={s.kickerDark}>Free test · Core endurance · 10 minutes a day</p>
           <h1 id="hero-title" className={s.h1}>
             The McGill Big Three.
             <br />
             <span className={s.accent}>A back that lasts.</span>
           </h1>
           <p className={s.heroLead}>
-            A strong back is not the same as a back that can hold its position for a whole run. Test your core endurance in three holds, see where the imbalance is, and fix it with three short exercises from Dr. Stuart McGill.
+            A strong back is not the same as a back that can hold its position for a whole run. Test your core endurance with three tests, see where the imbalance is, and fix it with three short exercises from Dr. Stuart McGill.
           </p>
           <div className={s.ctaRow}>
             {member ? (
@@ -35,13 +35,13 @@ function Hero({level}: {level: Level}): ReactNode {
               </>
             ) : level === 'community' ? (
               <>
-                <Link className={s.btnPrimary} to="#tracker">Test yourself now</Link>
-                <Link className={s.btnGhostDark} to="#unlock">Unlock videos + tracking</Link>
+                <Link className={s.btnPrimary} to="#tracker">Take the free core endurance test</Link>
+                <Link className={s.btnGhostDark} to="#unlock">Save and compare your results</Link>
               </>
             ) : (
               <>
-                <Link className={s.btnPrimary} to="#unlock">Unlock videos + tracker</Link>
-                <Link className={s.btnGhostDark} to="#tests">Take the free tests</Link>
+                <Link className={s.btnPrimary} to="#tests">Take the free core endurance test</Link>
+                <Link className={s.btnGhostDark} to="#unlock">Save and compare your results</Link>
               </>
             )}
           </div>
@@ -54,7 +54,7 @@ function Hero({level}: {level: Level}): ReactNode {
               <div className={s.heroMeter}><div style={{width: `${Math.max(4, Math.min(100, c.pct))}%`, background: c.ok ? '#3fb56e' : 'var(--ftsd-orange)'}} /></div>
             </div>
           ))}
-          <p>Sample numbers. Take the free tests and see yours.</p>
+          <p>Sample numbers. Take the free test and see yours.</p>
         </aside>
       </div>
     </section>
@@ -223,10 +223,10 @@ function Unlock({level}: {level: Level}): ReactNode {
           )}
         </div>
         <div className={s.priceCard}>
-          <span className={s.mono}>MEMBERSHIP · EVERY PACK</span>
-          <span className={s.price}>$12<span className={s.mono}> / MONTH</span></span>
-          <span className={s.mono}>OR $89 / YEAR · VIDEOS ONLY: $19 ONE-TIME</span>
-          <Link className={s.btnPrimary} to="/pricing">Get the pack</Link>
+          <span className={s.mono}>FOUNDING MEMBERS · FIRST 100</span>
+          <span className={s.price}>$59<span className={s.mono}> / YEAR</span></span>
+          <span className={s.mono}>AFTER THE FIRST 100: $89 / YEAR OR $12 / MONTH · VIDEOS ONLY: $19</span>
+          <Link className={s.btnPrimary} to="/pricing">Save and compare your results</Link>
           {level === 'visitor' && <Link to="/signin?next=/mcgill-big-three" className={s.signin}>Already a member? Sign in</Link>}
         </div>
       </div>
@@ -264,7 +264,7 @@ export default function McGillBigThree(): ReactNode {
   return (
     <Layout
       title="McGill Big Three: core endurance tests, tracker and routine"
-      description="Test your core endurance in three holds, find the imbalance with McGill’s ratios, and fix it with the curl-up, side plank and bird dog.">
+      description="Test your core endurance with three tests, find the imbalance with McGill’s ratios, and fix it with the curl-up, side plank and bird dog.">
       <Page m={m} />
     </Layout>
   );

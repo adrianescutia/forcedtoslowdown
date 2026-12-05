@@ -113,7 +113,7 @@ export default function Tracker({membership}: {membership: Membership}): ReactNo
         <div role="note" className={s.lockBar}>
           <span className={s.lockIcon}><Lock /></span>
           <p><strong>Free community access.</strong> Run the tests and get your results here; they aren’t saved. Members keep every test and see the trend.</p>
-          <Link className={s.btnPrimary} to="#unlock">Save and track</Link>
+          <Link className={s.btnPrimary} to="/pricing">Save and compare your results · $59/year for founding members</Link>
         </div>
       )}
       {preview && <p className={s.previewNote}>Preview mode (dev only): {level} view with local data. Nothing is sent to the API.</p>}
