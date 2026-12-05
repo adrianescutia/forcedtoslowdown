@@ -52,7 +52,7 @@ const config: Config = {
     {tagName: 'link', attributes: {rel: 'preconnect', href: 'https://fonts.googleapis.com'}},
     {tagName: 'link', attributes: {rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: 'anonymous'}},
   ],
-  clientModules: ['./src/marketing/clientModule.ts'],
+  clientModules: ['./src/marketing/clientModule.ts', './src/lib/attributionClient.ts'],
   stylesheets: [{href: FONTS_URL, type: 'text/css'}],
 
   presets: [

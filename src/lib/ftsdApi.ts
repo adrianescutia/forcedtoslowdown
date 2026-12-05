@@ -13,6 +13,7 @@
  * In `npm start` only, add ?preview=member to the URL to see the member view with local data.
  */
 import {useCallback, useEffect, useState} from 'react';
+import {savedUtm} from './attribution';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 
 export type CoreTest = {
@@ -112,7 +113,8 @@ export const sendLink = (base: string, email: string, callbackURL: string, error
 export const signOut = (base: string) => post(base, '/auth/sign-out');
 
 // ---- billing ----
-export const startCheckout = (base: string, plan: string) => post<{url: string}>(base, '/billing/checkout', {plan});
+/** Starts Stripe Checkout; first-touch UTM tags go along so the purchase is attributed. */
+export const startCheckout = (base: string, plan: string) => post<{url: string}>(base, '/billing/checkout', {plan, utm: savedUtm()});
 export const openPortal = (base: string) => post<{url: string}>(base, '/billing/portal');
 export type PackFiles = {feature: string; pack: string; version: string; files: {name: string; size: number; url: string}[]};
 export const listDownloads = (base: string) => call<{packs: PackFiles[]; expiresAt: number}>(base, '/downloads');
