@@ -88,7 +88,9 @@ const COMPARE: [string, boolean, boolean][] = [
   ['Trends and balance checks over time', false, true],
   ['Live coaching animations with every cue', false, true],
   ['Guided session timer with sound cues', false, true],
+  ['The Basics: 15-Minute Foundation animated + printable wall chart', true, true],
   ['Every drill pack, and new packs as they ship', false, true],
+  ['Printable wall chart and drill guide for every pack', false, true],
 ];
 
 export function CompareTable(): ReactNode {

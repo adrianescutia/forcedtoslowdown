@@ -3,7 +3,7 @@
  *
  * The site is static (GitHub Pages). Everything private comes from the Worker at
  * request time, with the visitor's session cookie:
- *   GET  {apiBase}/me                  → { signedIn, member, name?, email?, entitlements?, downloads?, billing? }
+ *   GET  {apiBase}/me                  → { signedIn, member, name?, email?, entitlements?, downloads?, prints?, billing? }
  *   GET  {apiBase}/core-tests          → CoreTest[]           (member only)
  *   POST {apiBase}/core-tests          → CoreTest             (member only)
  *   GET  {apiBase}/drills/{pack}       → { pack, drills }     (drill data, animated in the browser; members only)
@@ -71,7 +71,7 @@ const post = <T,>(base: string, path: string, body: unknown = {}) => call<T>(bas
 /** What GET /me answers. */
 export type Me =
   | {signedIn: false; member: false}
-  | {signedIn: true; member: boolean; name?: string; email: string; entitlements: string[]; downloads: string[]; billing: boolean};
+  | {signedIn: true; member: boolean; name?: string; email: string; entitlements: string[]; downloads: string[]; prints: string[]; billing: boolean};
 
 export type MeState = {status: 'loading'} | {status: 'offline'} | {status: 'ready'; me: Me};
 
@@ -99,9 +99,13 @@ export function useMe(): MeState & {reload: () => Promise<Me | null>} {
   return {...state, reload};
 }
 
-/** Does `me` hold `feature`? `library` covers every `pack:*`. */
+/** Packs free for everyone signed in (same list as the API's COMMUNITY_PACKS). */
+export const COMMUNITY_PACKS = ['the-basics'];
+
+/** Does `me` hold `feature`? `library` covers every `pack:*`; community packs are open to everyone signed in. */
 export function holds(me: Me, feature: string): boolean {
   if (!me.signedIn) return false;
+  if (feature.startsWith('pack:') && COMMUNITY_PACKS.includes(feature.slice(5))) return true;
   return me.entitlements.includes(feature) || (feature.startsWith('pack:') && me.entitlements.includes('library'));
 }
 
@@ -117,7 +121,8 @@ export const signOut = (base: string) => post(base, '/auth/sign-out');
 export const startCheckout = (base: string, plan: string) => post<{url: string}>(base, '/billing/checkout', {plan, utm: savedUtm()});
 export const openPortal = (base: string) => post<{url: string}>(base, '/billing/portal');
 export type PackFiles = {feature: string; pack: string; version: string; files: {name: string; size: number; url: string}[]};
-export const listDownloads = (base: string) => call<{packs: PackFiles[]; expiresAt: number}>(base, '/downloads');
+/** Download packs bought (`packs`) and printable PDFs this person can get (`prints`: members all, buyers theirs, community the free ones). */
+export const listDownloads = (base: string) => call<{packs: PackFiles[]; prints?: PackFiles[]; expiresAt: number}>(base, '/downloads');
 
 /** Only same-site paths may be a return target ("/x", not "//x" or "https://…"). */
 export function safeNext(next: string | null | undefined, fallback = '/account'): string {

@@ -7,6 +7,7 @@ import s from '@site/src/components/account/account.module.css';
 const PACK_NAMES: Record<string, string> = {
   'mcgill-big-three': 'McGill Big Three',
   'handstand-foundations': 'Handstand Foundations',
+  'the-basics': 'The Basics',
 };
 const mb = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1e3))} KB`);
 const hasAccess = (me: Me) => me.signedIn && (me.member || me.downloads.length > 0);
@@ -16,6 +17,7 @@ export default function Account(): ReactNode {
   const me = useMe();
   const [confirming, setConfirming] = useState(false);
   const [packs, setPacks] = useState<PackFiles[] | null>(null);
+  const [prints, setPrints] = useState<PackFiles[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -29,7 +31,7 @@ export default function Account(): ReactNode {
     if (me.status !== 'ready' || !me.me.signedIn) return;
     if (new URLSearchParams(window.location.search).get('checkout') !== 'success') return;
     const q = new URLSearchParams(window.location.search).get('plan') ?? '';
-    const target = q.startsWith('download:') ? q : q.startsWith('member-') ? 'library' : null;
+    const target = q.startsWith('download:') || q.startsWith('print:') ? q : q.startsWith('member-') ? 'library' : null;
     const before = me.me.entitlements.length;
     if (target && me.me.entitlements.includes(target)) {
       window.history.replaceState(null, '', '/account');
@@ -54,9 +56,19 @@ export default function Account(): ReactNode {
   }, [me.status]);
 
   const downloads = me.status === 'ready' && me.me.signedIn ? me.me.downloads.length : 0;
+  const signedIn = me.status === 'ready' && me.me.signedIn;
+  const printKey = me.status === 'ready' && me.me.signedIn ? (me.me.prints ?? []).join() : '';
+  // Everyone signed in gets at least The Basics PDF, so this list always loads.
   useEffect(() => {
-    if (downloads) listDownloads(base).then((r) => setPacks(r.packs), () => setError('Couldn’t load your downloads. Reload the page to try again.'));
-  }, [downloads, base]);
+    if (!signedIn || !base) return;
+    listDownloads(base).then(
+      (r) => {
+        setPacks(r.packs);
+        setPrints(r.prints ?? []);
+      },
+      () => setError('Couldn’t load your downloads. Reload the page to try again.'),
+    );
+  }, [signedIn, downloads, printKey, base]);
 
   async function go(fn: () => Promise<{url: string}>) {
     setBusy(true);
@@ -96,7 +108,7 @@ export default function Account(): ReactNode {
                 <p className={s.small}>
                   {m.member
                     ? 'Every pack, live animations, the tracker and the session timer.'
-                    : 'Free community account: run the McGill tests on your phone and get your own results. Join to save every test and unlock the videos and session timer.'}
+                    : 'Free community account: run the McGill tests on your phone and get your own results, and The Basics animated with its wall chart. Join to save every test and unlock every pack.'}
                 </p>
                 <div className={s.grow} />
                 {m.member ? (
@@ -135,6 +147,31 @@ export default function Account(): ReactNode {
                   </div>
                 ))}
                 {!!packs?.length && <p className={s.small}>Download links work for 15 minutes; reload this page for fresh ones.</p>}
+              </section>
+
+              <section className={s.card} aria-labelledby="prints">
+                <span className={s.tag}>Printable wall charts</span>
+                <h2 id="prints" className={s.h2}>Print and pin up</h2>
+                <p className={s.small}>
+                  {m.member
+                    ? 'Every pack’s wall chart and drill guide comes with your membership.'
+                    : 'The Basics is free with your account. Other packs: $5 for the wall chart alone, or included with the pack and the membership.'}
+                </p>
+                {prints?.map((p) => (
+                  <div key={p.feature}>
+                    <p className={s.mono}>{PACK_NAMES[p.pack] ?? p.pack} · {p.version}</p>
+                    <ul className={s.files}>
+                      {p.files.map((f) => (
+                        <li key={f.name}>
+                          <a href={f.url} download={f.name}>{/-a4\.pdf$/.test(f.name) ? 'Wall chart + guide (A4)' : /-letter\.pdf$/.test(f.name) ? 'Wall chart + guide (Letter)' : f.name}</a>
+                          <span className={s.small}>{mb(f.size)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+                {prints && !prints.length && <p className={s.small}>Your wall charts are being prepared. Check back soon.</p>}
+                {!m.member && <Link className={s.btnGhost} to="/pricing#packs">See wall charts and packs</Link>}
               </section>
             </div>
           )}

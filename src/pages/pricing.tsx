@@ -7,8 +7,8 @@ import s from '@site/src/components/account/account.module.css';
 import ProgressShowcase, {CompareTable} from '@site/src/components/pricing/ProgressShowcase';
 
 const PACKS = [
-  {plan: 'download:mcgill-big-three@v1', name: 'McGill Big Three', what: 'Curl-up, side plank and bird dog: 2D and 3D videos, landscape, portrait and square.'},
-  {plan: 'download:handstand-foundations@v1', name: 'Handstand Foundations', what: 'Wall drills and pike push-ups, levels 1 to 4: 2D and 3D videos.'},
+  {plan: 'download:mcgill-big-three@v1', print: 'print:mcgill-big-three@v1', name: 'McGill Big Three', what: 'Curl-up, side plank and bird dog: 2D and 3D videos, landscape, portrait and square.'},
+  {plan: 'download:handstand-foundations@v1', print: 'print:handstand-foundations@v1', name: 'Handstand Foundations', what: 'Wall drills and pike push-ups, levels 1 to 4: 2D and 3D videos.'},
 ];
 
 export default function Pricing(): ReactNode {
@@ -23,6 +23,8 @@ export default function Pricing(): ReactNode {
   const signedIn = me.status === 'ready' && me.me.signedIn;
   const member = me.status === 'ready' && me.me.signedIn && me.me.member;
   const owned = (plan: string) => me.status === 'ready' && me.me.signedIn && me.me.entitlements.includes(plan);
+  /** The PDF comes with the membership and with the full pack (the API's /me lists it under prints). */
+  const hasPrint = (plan: string) => me.status === 'ready' && me.me.signedIn && (me.me.prints ?? []).includes(plan);
 
   async function buy(plan: string) {
     setError(null);
@@ -57,7 +59,7 @@ export default function Pricing(): ReactNode {
 
   const memberPlan = yearly ? 'member-yearly' : 'member-monthly';
   return (
-    <Layout title="Pricing" description="Start free. Members get every drill pack, the tracker and the session timer for $12 a month or $89 a year.">
+    <Layout title="Pricing" description="Start free. Members get every drill pack, the tracker, the session timer and printable wall charts for $12 a month or $89 a year. Or buy a pack once, or just its wall chart for $5.">
       <main className={s.page}>
         <div className={s.wrap}>
           <div className={s.head}>
@@ -74,6 +76,7 @@ export default function Pricing(): ReactNode {
               <ul className={s.list}>
                 <li>Run the three McGill tests with your own times</li>
                 <li>Phone stopwatch, your balance checks, benchmarks and plan</li>
+                <li><strong>The Basics:</strong> the 15-Minute Foundation animated, plus its printable wall chart</li>
                 <li>All the guides; no saved history</li>
               </ul>
               <div className={s.grow} />
@@ -100,6 +103,7 @@ export default function Pricing(): ReactNode {
                 <li>Live coaching animations with every cue</li>
                 <li>Guided session timer with sound cues</li>
                 <li>Every drill pack, new packs as they ship</li>
+                <li>Printable wall chart and drill guide for every pack</li>
               </ul>
               <div className={s.grow} />
               {member ? (
@@ -133,7 +137,7 @@ export default function Pricing(): ReactNode {
 
           <div id="packs" className={s.head}>
             <h2 className={s.h2}>Download packs</h2>
-            <p className={s.lead}>Prefer no subscription? Buy the rendered videos once, $19 per pack. They’re yours to keep; the tracker and new drills stay with the membership.</p>
+            <p className={s.lead}>Prefer no subscription? Buy a pack once, $19: the rendered videos plus a printable wall chart and drill guide to pin up where you train. Or start with just the wall chart for $5. They’re yours to keep; the tracker and new drills stay with the membership.</p>
           </div>
           <div className={s.grid}>
             {PACKS.map((p) => (
@@ -144,14 +148,26 @@ export default function Pricing(): ReactNode {
                 </div>
                 <span className={s.price}>$19</span>
                 <p className={s.small}>{p.what}</p>
+                <ul className={s.list}>
+                  <li>Videos to keep, every drill</li>
+                  <li><strong>Printable wall chart</strong> + drill-by-drill guide (Letter and A4)</li>
+                </ul>
                 <div className={s.grow} />
                 {owned(p.plan) ? (
                   <Link className={s.btnGhost} to="/account">Owned · Download</Link>
                 ) : (
                   <button className={s.btnGhost} disabled={!!busy || !base} onClick={() => buy(p.plan)}>
-                    {busy === p.plan ? 'Opening checkout…' : 'Buy the pack'}
+                    {busy === p.plan ? 'Opening checkout…' : 'Buy the pack · $19'}
                   </button>
                 )}
+                {!owned(p.plan) &&
+                  (hasPrint(p.print) ? (
+                    <Link className={s.linkBtn} to="/account">Wall chart: yours · Download</Link>
+                  ) : (
+                    <button className={s.linkBtn} disabled={!!busy || !base} onClick={() => buy(p.print)}>
+                      {busy === p.print ? 'Opening checkout…' : 'Just the printable wall chart · $5'}
+                    </button>
+                  ))}
               </section>
             ))}
           </div>
@@ -164,6 +180,10 @@ export default function Pricing(): ReactNode {
             <div>
               <h3>What’s in a download pack version?</h3>
               <p>The videos as they were when you bought them. Improved or new drills come out as a new version and with the membership.</p>
+            </div>
+            <div>
+              <h3>What’s the printable wall chart?</h3>
+              <p>A PDF made to print and pin up: one page with every drill of the pack, its picture, dose and main cue, then a drill-by-drill guide with the phases, why it matters, and what to do and avoid. Letter and A4. It comes with every pack and with the membership; The Basics one is free with a community account.</p>
             </div>
             <div>
               <h3>How do I pay?</h3>

@@ -13,6 +13,7 @@ export default function GuideCTA(): ReactNode {
         <li>Phone stopwatch and McGill’s balance checks, with your progress over time</li>
         <li>Today’s session: round timer and counter, 5-3-1 or 10-4-2</li>
         <li>Animated coaching videos for the curl-up, side plank and bird dog</li>
+        <li>A printable wall chart of the routine</li>
       </ul>
       <Link className={s.guideCtaBtn} to="/mcgill-big-three">
         Open the McGill Big Three

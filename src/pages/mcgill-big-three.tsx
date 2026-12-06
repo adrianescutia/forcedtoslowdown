@@ -214,6 +214,7 @@ function Unlock({level}: {level: Level}): ReactNode {
             <li>A plan that updates with each test, aimed at your weakest link</li>
             <li>Live coaching animations for all three exercises, with every cue</li>
             <li>Guided session timer with sound cues: train without watching the screen</li>
+            <li>Printable wall chart and drill guide to pin up where you train</li>
             <li>Included in the full FTSD library, with every new pack</li>
           </ul>
           {level === 'visitor' && (
@@ -225,7 +226,7 @@ function Unlock({level}: {level: Level}): ReactNode {
         <div className={s.priceCard}>
           <span className={s.mono}>FOUNDING MEMBERS · FIRST 100</span>
           <span className={s.price}>$59<span className={s.mono}> / YEAR</span></span>
-          <span className={s.mono}>AFTER THE FIRST 100: $89 / YEAR OR $12 / MONTH · VIDEOS ONLY: $19</span>
+          <span className={s.mono}>AFTER THE FIRST 100: $89 / YEAR OR $12 / MONTH · VIDEOS + WALL CHART: $19 · WALL CHART ONLY: $5</span>
           <Link className={s.btnPrimary} to="/pricing">Save and compare your results</Link>
           {level === 'visitor' && <Link to="/signin?next=/mcgill-big-three" className={s.signin}>Already a member? Sign in</Link>}
         </div>
