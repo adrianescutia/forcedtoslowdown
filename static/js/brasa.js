@@ -245,6 +245,7 @@
       farArmIsCopy: !pose.farArm,
       frontal: frontal,
       lat: lat,
+      curl: pose.curl ? clamp(pose.curl, 0, 1) : 0,
     };
 
     if (pose.anchor) {
@@ -372,14 +373,17 @@
     var f = front(j.torso, true);
     var top = add(j.shoulder, u, 10);
     var SH = sub(j.shoulder, j.pelvis);
+    // curl (0..1): spinal flexion. The back bows out and the belly draws in between the
+    // same pelvis and shoulder joints (Jefferson curl, cat). 0 = the usual long spine.
+    var k = j.curl || 0;
     var p1 = add(j.pelvis, f, -26);
     var p2 = add(j.pelvis, f, 22);
     var p3 = add(top, f, 22);
     var p4 = add(top, f, -20);
-    var c1 = add(add(j.pelvis, SH, 0.35), f, 26);
-    var c2 = add(add(j.pelvis, SH, 0.75), f, 40);
-    var c3 = add(add(j.pelvis, SH, 0.75), f, -26);
-    var c4 = add(add(j.pelvis, SH, 0.3), f, -14);
+    var c1 = add(add(j.pelvis, SH, 0.35), f, 26 - 34 * k);
+    var c2 = add(add(j.pelvis, SH, 0.75), f, 40 - 40 * k);
+    var c3 = add(add(j.pelvis, SH, 0.75), f, -26 - 80 * k);
+    var c4 = add(add(j.pelvis, SH, 0.3), f, -14 - 80 * k);
     return 'M' + pt(p1) + ' L' + pt(p2) + ' C' + pt(c1) + ' ' + pt(c2) + ' ' + pt(p3) + ' L' + pt(p4) + ' C' + pt(c3) + ' ' + pt(c4) + ' ' + pt(p1) + ' Z';
   }
 
@@ -600,10 +604,12 @@
       return segStrip(j.pelvis, j.shoulder, j.torso, true, 0, 0.12, 0.55, 0, 0, 26, color, op);
     },
     lowerBack: function (j, color, op) {
-      return segStrip(j.pelvis, j.shoulder, j.torso, true, -1, 0.1, 0.45, 18, 16, 14, color, op);
+      var k = j.curl || 0; // follow the bowed back
+      return segStrip(j.pelvis, j.shoulder, j.torso, true, -1, 0.1, 0.45, 18 + 30 * k, 16 + 58 * k, 14, color, op);
     },
     upperBack: function (j, color, op) {
-      return segStrip(j.pelvis, j.shoulder, j.torso, true, -1, 0.55, 0.92, 16, 14, 18, color, op);
+      var k = j.curl || 0;
+      return segStrip(j.pelvis, j.shoulder, j.torso, true, -1, 0.55, 0.92, 16 + 58 * k, 14 + 28 * k, 18, color, op);
     },
     chest: function (j, color, op) {
       return segStrip(j.pelvis, j.shoulder, j.torso, true, 1, 0.65, 0.9, 30, 24, 18, color, op);
