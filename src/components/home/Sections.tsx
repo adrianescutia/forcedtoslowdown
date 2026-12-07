@@ -25,7 +25,7 @@ export function Stats(): ReactNode {
             <span>
               2019 · {y2019.runs} runs
               <br />
-              Chicago Marathon in 3:17:21
+              Chicago Marathon in 3:21:23
             </span>
           </div>
         )}
@@ -71,6 +71,51 @@ export function Stats(): ReactNode {
 }
 
 /* ---------- Why ---------- */
+const STORY_VIDEO = '6hN-cyjePHU';
+
+/**
+ * My story on YouTube, as a lightweight facade: just the thumbnail until someone presses play,
+ * then the privacy-enhanced player (youtube-nocookie.com). No YouTube script or cookies on load.
+ */
+function StoryVideo(): ReactNode {
+  const [playing, setPlaying] = useState(false);
+  const [thumb, setThumb] = useState(`https://i.ytimg.com/vi/${STORY_VIDEO}/maxresdefault.jpg`);
+  return (
+    <figure className={styles.video}>
+      <div className={styles.videoFrame}>
+        {playing ? (
+          <iframe
+            src={`https://www.youtube-nocookie.com/embed/${STORY_VIDEO}?autoplay=1&rel=0&modestbranding=1`}
+            title="Forced to Slow Down: my story"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerPolicy="strict-origin-when-cross-origin"
+            allowFullScreen
+          />
+        ) : (
+          <button type="button" className={styles.videoPoster} onClick={() => setPlaying(true)} aria-label="Play the video: my story">
+            <img
+              src={thumb}
+              alt=""
+              loading="lazy"
+              width={1280}
+              height={720}
+              onError={() => setThumb(`https://i.ytimg.com/vi/${STORY_VIDEO}/hqdefault.jpg`)}
+            />
+            <span className={styles.videoPlay} aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z" /></svg>
+            </span>
+            <span className={styles.videoBadge}>Watch my story</span>
+          </button>
+        )}
+      </div>
+      <figcaption className={styles.videoCaption}>
+        From marathons to not finishing a mile, and why I’m starting over slowly.{' '}
+        <a href={`https://youtu.be/${STORY_VIDEO}`} target="_blank" rel="noopener noreferrer">Watch on YouTube</a>
+      </figcaption>
+    </figure>
+  );
+}
+
 export function Why(): ReactNode {
   useSectionAnchor('why');
   return (
@@ -81,6 +126,7 @@ export function Why(): ReactNode {
           <h2 id="why-title" className={styles.h2}>
             At 50, the basics stop being optional.
           </h2>
+          <StoryVideo />
           <p>
             For years I trained like they were. More kilometres, another marathon, a faster pace. Balance, mobility,
             the deep muscles that keep a pelvis steady: I skipped them, because they didn’t feel like running.

@@ -18,7 +18,7 @@ export default function Home(): ReactNode {
   return (
     <Layout
       title="Body mechanics for runners finding their way back"
-      description="I ran Chicago in 3:17, then couldn’t run a mile without pain. The drills, the data and the body mechanics that got me back on the road, for runners and ex-runners rebuilding after injury.">
+      description="I ran Chicago in 3:21, then couldn’t run a mile without pain. The drills, the data and the body mechanics that got me back on the road, for runners and ex-runners rebuilding after injury.">
       <main>
         <Hero />
         <Stats />

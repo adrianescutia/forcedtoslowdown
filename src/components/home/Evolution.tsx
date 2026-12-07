@@ -12,7 +12,7 @@ const BASE = 290;
 const PLOT_H = 270;
 
 const MOMENTS: [string, string][] = [
-  ['2019-10', 'Chicago 3:17'],
+  ['2019-10', 'Chicago 3:21'],
   ['2021-09', 'Hit by a car'],
   ['2023-01', 'Houston 3:34'],
   ['2023-12', 'Dallas'],

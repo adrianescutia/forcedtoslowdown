@@ -62,7 +62,7 @@ export default function Hero(): ReactNode {
         <div className={styles.heroText}>
           <p className={styles.kicker}>
             <span className={styles.dot} />
-            Adrian Escutia Soto · 50 · Plano, Texas
+            Adrian Escutia Soto · 50 · Plano, Texas · <a href='https://link.escutia.me/strava'>Strava</a>
           </p>
           <h1 id="hero-title" className={styles.h1}>
             Forced to slow down.
@@ -70,7 +70,7 @@ export default function Hero(): ReactNode {
             <em>Not to stop.</em>
           </h1>
           <p className={styles.heroLede}>
-            I ran Chicago in 3:17. Then I couldn’t run one mile without pain. These are the drills, and the
+            I ran <a href='https://link.escutia.me/chicago-2019'>Chicago in 3:21</a>. Then I couldn’t run one mile without pain. These are the drills, and the
             body mechanics behind them, that got me back on the road: little by little, and safely.
           </p>
           <SignupForm

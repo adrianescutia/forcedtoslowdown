@@ -249,6 +249,21 @@
   font-weight: 600;
 }
 
+/* ---------- Why: story video ---------- */
+.video { margin: 4px 0 8px; display: flex; flex-direction: column; gap: 10px; }
+.videoFrame { position: relative; aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden; background: var(--ftsd-night); box-shadow: 0 18px 40px rgba(18, 16, 13, 0.18); }
+.videoFrame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.videoPoster { position: absolute; inset: 0; padding: 0; border: 0; background: none; cursor: pointer; }
+.videoPoster img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s ease; }
+.videoPoster:hover img { transform: scale(1.02); }
+.videoPoster:focus-visible { outline: 3px solid var(--ftsd-orange); outline-offset: -3px; }
+.videoPlay { position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; margin: -38px 0 0 -38px; display: grid; place-items: center; border-radius: 50%; background: var(--ftsd-ember-fill); color: #fff; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); transition: transform 0.2s ease, background 0.2s ease; }
+.videoPlay svg { margin-left: 4px; }
+.videoPoster:hover .videoPlay { transform: scale(1.08); background: var(--ftsd-ember-fill-hover); }
+.videoBadge { position: absolute; left: 14px; bottom: 14px; padding: 6px 10px; border-radius: 999px; background: rgba(18, 16, 13, 0.78); color: #fff; font-family: var(--ftsd-font-mono); font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+.splitMain .videoCaption, .videoCaption { margin: 0; font-size: 15px; line-height: 1.5; color: var(--ftsd-ink-2); }
+@media (prefers-reduced-motion: reduce) { .videoPoster img, .videoPlay { transition: none; } .videoPoster:hover img { transform: none; } }
+
 /* ---------- Why ---------- */
 .split {
   display: flex;
