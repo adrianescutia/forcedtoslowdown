@@ -1,0 +1,34 @@
+.box, .member { margin: 28px 0 36px; border-radius: 20px; }
+.box { display: flex; flex-wrap: wrap; gap: 24px; align-items: center; padding: 26px 28px; background: var(--ftsd-night); color: var(--ftsd-night-ink); min-height: 120px; }
+.offer { flex: 1 1 320px; display: flex; flex-direction: column; gap: 12px; }
+.kicker { margin: 0; font-family: var(--ftsd-font-mono); font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ftsd-gold); }
+.member .kicker { color: var(--ftsd-orange-text); }
+.title { margin: 0; font-family: var(--ftsd-font-display); font-weight: 400; font-size: clamp(26px, 3vw, 36px); line-height: 1.05; text-transform: uppercase; }
+.text { margin: 0; font-size: 15px; color: inherit; opacity: 0.85; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.btn, .ghost, .ghostInk { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 16px; border-radius: 999px; font-weight: 600; font-size: 15px; text-decoration: none; }
+.btn { background: var(--ftsd-ember-fill); color: #fff; }
+.btn:hover { background: var(--ftsd-ember-fill-hover); color: #fff; text-decoration: none; }
+.ghost { border: 1.5px solid currentColor; color: inherit; }
+.ghost:hover { color: inherit; text-decoration: none; opacity: 0.85; }
+.ghostInk { border: 1.5px solid var(--ftsd-ink); color: var(--ftsd-ink); }
+.ghostInk:hover { color: var(--ftsd-ink); text-decoration: none; background: var(--ftsd-surface-2); }
+.link { font-weight: 600; color: var(--ftsd-orange-text); }
+.member { padding: 24px; background: var(--ftsd-surface); border: 1px solid var(--ftsd-line); display: flex; flex-direction: column; gap: 18px; }
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; align-items: flex-end; }
+.head > div:first-child { display: flex; flex-direction: column; gap: 8px; }
+.print { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: 14px; background: var(--ftsd-surface-2); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.tile { margin: 0; border-radius: 14px; overflow: hidden; border: 1px solid var(--ftsd-line); display: flex; flex-direction: column; }
+.stage { position: relative; aspect-ratio: 4 / 3; background: var(--ftsd-night); }
+.tile figcaption { padding: 8px 12px 10px; font-weight: 600; font-size: 15px; display: flex; flex-direction: column; gap: 4px; }
+.cue { font-weight: 400; font-size: 13.5px; line-height: 1.45; color: var(--ftsd-ink-2); }
+.still { position: absolute; inset: 0; display: grid; place-items: center; }
+.still svg { width: 100%; height: 100%; }
+.fail { margin: 0; padding: 16px; color: var(--ftsd-night-ink); font-size: 14px; }
+.unlock { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; justify-content: space-between; padding: 18px 20px; border-radius: 16px; background: var(--ftsd-night); color: var(--ftsd-night-ink); }
+.unlock > div:first-child { flex: 1 1 320px; display: flex; flex-direction: column; gap: 6px; }
+.unlock .ghostInk { border-color: currentColor; color: inherit; }
+.unlock .ghostInk:hover { background: none; opacity: 0.85; }
+.unlock .link { color: var(--ftsd-gold); }
+.unlockTitle { font-family: var(--ftsd-font-display); font-weight: 400; font-size: 24px; text-transform: uppercase; line-height: 1; }

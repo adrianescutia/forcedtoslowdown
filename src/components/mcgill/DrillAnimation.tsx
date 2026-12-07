@@ -5,7 +5,10 @@ import s from './mcgill.module.css';
 
 type Player = {play: () => void; pause: () => void; isPlaying: () => boolean; destroy: () => void};
 type Frame = {phase: {label: string}; cue: string};
-type BrasaApi = {mount: (el: HTMLElement, drill: DrillData, opts: {autoplay?: boolean; onFrame?: (f: Frame) => void}) => Player};
+type BrasaApi = {
+  mount: (el: HTMLElement, drill: DrillData, opts: {autoplay?: boolean; onFrame?: (f: Frame) => void}) => Player;
+  renderDrillFrame: (drill: DrillData, seconds: number, opts?: Record<string, unknown>) => {svg: string};
+};
 declare global {
   interface Window {
     Brasa?: BrasaApi;
@@ -14,7 +17,7 @@ declare global {
 
 /** Loads the public Brasa engine (static/js/brasa.js) once per page. */
 let loading: Promise<BrasaApi> | null = null;
-function loadBrasa(src: string): Promise<BrasaApi> {
+export function loadBrasa(src: string): Promise<BrasaApi> {
   if (window.Brasa) return Promise.resolve(window.Brasa);
   loading ??= new Promise((resolve, reject) => {
     const el = document.createElement('script');

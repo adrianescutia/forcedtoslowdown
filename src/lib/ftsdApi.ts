@@ -179,6 +179,22 @@ export function useDrills(pack: string, enabled: boolean): Record<string, DrillD
   return drills;
 }
 
+export type PackData = {pack: {id: string; title: string; drills: string[]}; drills: Record<string, DrillData>};
+/**
+ * A pack's drills for the site: 'full' (animations; members, pack owners, community packs) or
+ * 'preview' (one still pose per drill; any signed-in person). Null mode = don't load.
+ */
+export function usePack(pack: string, mode: 'full' | 'preview' | null): PackData | null {
+  const base = useApiBase();
+  const [data, setData] = useState<PackData | null>(null);
+  useEffect(() => {
+    setData(null);
+    if (!mode || !base) return;
+    call<PackData>(base, mode === 'full' ? `/drills/${pack}` : `/drills/${pack}/preview`).then(setData, () => setData(null));
+  }, [pack, mode, base]);
+  return data;
+}
+
 const PREVIEW_HISTORY: CoreTest[] = [
   {date: '2026-09-02', ext: 70, flex: 95, right: 45, left: 58},
   {date: '2026-10-14', ext: 96, flex: 118, right: 58, left: 68},

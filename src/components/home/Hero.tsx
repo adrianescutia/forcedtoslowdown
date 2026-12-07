@@ -62,7 +62,7 @@ export default function Hero(): ReactNode {
         <div className={styles.heroText}>
           <p className={styles.kicker}>
             <span className={styles.dot} />
-            Adrian Escutia Soto · 50 · Plano, Texas · <a href='https://link.escutia.me/strava'>Strava</a>
+            Adrian Escutia Soto · 50 · Plano, Texas · <a href='https://link.escutia.me/strava'>Strava Profile</a>
           </p>
           <h1 id="hero-title" className={styles.h1}>
             Forced to slow down.
